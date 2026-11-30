@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Дайджест · 30.11</title>
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --text: #1d1d1b;
+    --muted: #6b6963;
+    --faint: #9a978f;
+    --rule: #e6e3dc;
+    --tint: #f2f0ea;
+    --accent: #2f5bd3;
+    --pos: #16794a;
+    --neg: #b42323;
+    --mix: #9a6100;
+    --high: #c62828;
+    --med: #c98a00;
+    --low: #9aa1ab;
+    --estimate: #6b5fd0;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1d1f20;
+      --text: #e8e6e1;
+      --muted: #a09e98;
+      --faint: #74726d;
+      --rule: #2b2d30;
+      --tint: #1d1f21;
+      --accent: #8aa6ff;
+      --pos: #4cc58a;
+      --neg: #f07070;
+      --mix: #e3b04b;
+      --high: #f06262;
+      --med: #e3b04b;
+      --low: #6f7680;
+      --estimate: #a89ff2;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 56px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 var(--font);
+    -webkit-text-size-adjust: 100%;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* Masthead */
+  .masthead { padding-top: 40px; padding-bottom: 8px; }
+  .masthead .kicker { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .masthead h1 { margin: 4px 0 6px; font-size: 32px; line-height: 1.2; letter-spacing: -.01em; }
+  .masthead .meta { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 2px; color: var(--muted); font-size: 14px; }
+  .lede { margin: 18px 0 0; font-size: 19px; line-height: 1.5; }
+
+  /* Section nav */
+  nav.toc {
+    position: sticky; top: 0; z-index: 5;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  nav.toc .wrap { display: flex; gap: 18px; overflow-x: auto; padding-top: 12px; padding-bottom: 12px; scrollbar-width: none; }
+  nav.toc .wrap::-webkit-scrollbar { display: none; }
+  nav.toc a { flex: none; font-size: 13.5px; color: var(--muted); }
+  nav.toc a:hover { color: var(--text); text-decoration: none; }
+
+  /* Sections */
+  section { padding: 36px 0 4px; }
+  section > h2 {
+    display: flex; align-items: baseline; gap: 10px;
+    margin: 0 0 6px -46px; font-size: 28px; font-weight: 400; color: var(--muted);
+  }
+  section > h2 .n { color: var(--rule); font-family: var(--mono); font-weight: 400; }
+  h3.subhead { margin: 22px 0 0; font-size: 18px; text-transform: uppercase; font-weight: 400; color: var(--muted); }
+  .empty { color: var(--muted); font-style: italic; margin: 8px 0 0; }
+  .note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+
+  /* Story items: separated by whitespace and a hairline, no boxes */
+  .card { padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  .card:last-child { border-bottom: none; }
+  .card h4 { margin: 0 0 6px; font-size: 18px; line-height: 1.35; }
+  .card h4 a { color: var(--text); }
+  .card h4 a:hover { color: var(--accent); }
+  .card p { margin: 8px 0 0; }
+  .card .src { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .card .src a { word-break: break-word; }
+
+  /* Chips are plain inline labels; colour carries the value */
+  .tags { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; line-height: 18px; color: var(--muted); margin-bottom: 18px; }
+  .tag { color: var(--muted); }
+  .tag.is-high, .tag.is-medium, .tag.is-low, .tag.is-confirmed, .tag.is-reported, .tag.is-rumor { white-space: nowrap; }
+  .tag b { font-weight: 500; color: var(--text); }
+  .tag.is-high, .tag.is-medium, .tag.is-low { font-weight: 600; color: var(--text); }
+  .tag.is-high::before, .tag.is-medium::before, .tag.is-low::before {
+    content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px;
+  }
+  .tag.is-high::before { background: var(--high); }
+  .tag.is-medium::before { background: var(--med); }
+  .tag.is-low::before { background: var(--low); }
+  .tag.is-positive { color: var(--pos); }
+  .tag.is-negative { color: var(--neg); }
+  .tag.is-mixed { color: var(--mix); }
+  .tag.is-reported { color: var(--mix); font-style: italic; }
+  .tag.is-rumor { color: var(--neg); font-style: italic; }
+  .tag.is-against-trend { color: var(--mix); }
+  .tag.shift.is-up::before { content: "▲ "; font-size: 10px; }
+  .tag.shift.is-down::before { content: "▼ "; font-size: 10px; }
+  .tag.shift.is-flat::before { content: "● "; font-size: 8px; vertical-align: 1px; }
+
+  .estimate { margin: 16px 0; }
+  .estimate .label {
+    display: block; font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--estimate); font-weight: 700;
+  }
+  .estimate p { margin: 2px 0 0; }
+
+  /* Top stories: linked contents list */
+  ul.top { list-style: none; margin: 0; padding: 0; }
+  ul.top > li {
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--rule);
+  }
+  ul.top > li:last-child { border-bottom: none; }
+  ul.top > li::before {
+    content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--low);
+    transform: translateY(-2px);
+  }
+  ul.top > li.is-high::before { background: var(--high); }
+  ul.top > li.is-medium::before { background: var(--med); }
+  ul.top .headline { flex: 1; font-weight: 600; font-size: 16.5px; line-height: 1.4; }
+  ul.top .headline a { color: var(--text); }
+  ul.top .headline a:hover { color: var(--accent); }
+  ul.top .where { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+  ul.top .tag { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Jump target from the contents list */
+  .card:target, tr:target > td, li:target { animation: target-flash 2.4s ease-out; }
+  @keyframes target-flash {
+    from { background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
+  }
+
+  /* Today's focus */
+  .card.is-preview { margin-top: 14px; padding: 18px 20px; background: var(--tint); border-bottom: none; border-radius: 6px; }
+  .card .kicker {
+    display: block; font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin-bottom: 4px;
+  }
+  .card dl { display: grid; grid-template-columns: 120px 1fr; gap: 4px 14px; margin: 10px 0 0; }
+  .card dt { color: var(--muted); font-size: 14px; }
+  .card dd { margin: 0; }
+
+  /* Markets strip */
+  .markets {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 18px 20px; margin-top: 14px;
+  }
+  .tile .name { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .value { font: 600 20px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+  .tile .chg { font: 500 13px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+  .tile .asof { font-size: 11.5px; color: var(--faint); }
+  .tile.is-up .chg { color: var(--pos); }
+  .tile.is-up .chg::before { content: "▲ "; font-size: 10px; }
+  .tile.is-down .chg { color: var(--neg); }
+  .tile.is-down .chg::before { content: "▼ "; font-size: 10px; }
+  .tile.is-flat .chg { color: var(--muted); }
+  .tile.is-flat .chg::before { content: "● "; font-size: 8px; vertical-align: 2px; }
+
+  /* Data table */
+  .table-scroll { overflow-x: auto; margin-top: 8px; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 600px; }
+  table.data th, table.data td { padding: 10px 10px 10px 0; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.data tr:last-child td { border-bottom: none; }
+  table.data th { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  table.data td.r, table.data th.r { text-align: right; padding-right: 16px; }
+  table.data td.num { white-space: nowrap; }
+  table.data .actual { font-weight: 700; }
+  table.data .what { font-weight: 600; }
+  table.data .what small { display: block; font-weight: 400; color: var(--muted); }
+  table.data td small.rev { display: block; font-size: 11.5px; color: var(--muted); font-family: var(--font); }
+  table.data td .tag { font-size: 13px; }
+  .flag { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .flag.is-inline { color: var(--muted); font-weight: 500; }
+
+  /* Regional roundup */
+  .region { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .region:last-child { border-bottom: none; }
+  .region .rname { font-weight: 600; }
+  .region ul { margin: 0; padding-left: 18px; }
+  .region li + li { margin-top: 4px; }
+
+  /* Big picture */
+  .bigpicture { margin-top: 12px; padding-left: 16px; border-left: 2px solid var(--estimate); }
+  .bigpicture .label { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--estimate); font-weight: 700; }
+  .bigpicture p { margin: 4px 0 0; font-size: 17.5px; line-height: 1.55; }
+  .shifts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 13.5px; }
+  .shifts .tag { color: var(--text); }
+
+  /* Outlook */
+  .day h3 { margin: 22px 0 2px; font-size: 13px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  ul.events { list-style: none; margin: 0; padding: 0; }
+  ul.events li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  ul.events li:last-child { border-bottom: none; }
+  ul.events .time { font: 600 14px/1.55 var(--mono); color: var(--muted); }
+  ul.events .time.is-session { font: 600 12.5px/1.4 var(--font); padding-top: 2px; }
+  ul.events .ev { font-weight: 600; }
+  ul.events .cons { font-size: 13.5px; color: var(--muted); }
+  ul.events .why { font-size: 14.5px; margin-top: 2px; }
+  ul.events li.is-key .time { color: var(--high); }
+  ul.events li.is-key .ev::after {
+    content: "Ключевое"; margin-left: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--high); vertical-align: 1px;
+  }
+
+  /* Checker problems left after three fix attempts */
+  .check-errors { margin: 40px 0; padding: 16px 18px; background: var(--tint); border-left: 3px solid var(--neg); border-radius: 6px; }
+  .check-errors h2 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--neg); }
+  .check-errors p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+  .check-errors ul { margin: 8px 0 0; padding-left: 18px; font: 12.5px/1.5 var(--mono); color: var(--muted); }
+  .check-errors li { overflow-wrap: anywhere; }
+
+  footer { margin-top: 40px; margin-bottom: 48px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+  footer p { margin: 4px 0; }
+
+  /* Hanging section numbers need room left of the column; pull them in on narrower screens */
+  @media (max-width: 860px) {
+    section > h2 { margin-left: 0; }
+  }
+  @media (max-width: 600px) {
+    body { font-size: 15.5px; }
+    .wrap { padding: 0 16px; }
+    .masthead { padding-top: 28px; }
+    .masthead h1 { font-size: 26px; }
+    .lede { font-size: 17.5px; }
+    .region { grid-template-columns: 1fr; gap: 4px; }
+    .card dl { grid-template-columns: 1fr; gap: 0; }
+    .card dd { margin-bottom: 6px; }
+    .markets { grid-template-columns: repeat(2, 1fr); }
+    ul.events li { grid-template-columns: 64px 1fr; }
+  }
+  @media print {
+    nav.toc { display: none; }
+    body { background: #fff; }
+    .card, ul.top > li, .tile, .region, ul.events li { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead wrap">
+  <div class="kicker">Макро и рынки · утренний дайджест</div>
+  <h1>Понедельник, 30 ноября 2026</h1>
+  <div class="meta">
+    <span>Период: 27.11, 06:30 — 30.11, 06:16</span>
+    <span>Подготовлено 30.11, 06:16 по Берлину</span>
+  </div>
+  <p class="lede">Неделю перед декабрьскими повышениями ставок ФРС и ЕЦБ рынок начинает с отскока: S&amp;P 500 прибавил 5,6% за неделю, а в понедельник растёт Азия. Направление задаст инфляция. Франция и Испания в пятницу удивили снижением, сегодня в 14:00 выходит немецкий ИПЦ, во вторник — еврозона.</p>
+</header>
+
+<nav class="toc" aria-label="Разделы">
+  <div class="wrap">
+    <a href="#top-stories">Главное</a>
+    <a href="#markets">Рынки</a>
+    <a href="#data">Данные</a>
+    <a href="#policy">Макро и политика</a>
+    <a href="#companies">Компании</a>
+    <a href="#regions">Регионы</a>
+    <a href="#big-picture">Общая картина</a>
+    <a href="#outlook">Календарь</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="top-stories">
+    <h2><span class="n">01</span>Главное</h2>
+    <ul class="top">
+      <li class="is-high">
+        <div class="headline"><a href="#de-cpi-preview">Германия: предварительный ИПЦ за ноябрь — последний большой тест перед ЕЦБ 17 декабря</a><span class="where">Сегодня в фокусе</span></div>
+        <span class="tag is-high">высокое</span>
+      </li>
+      <li class="is-high">
+        <div class="headline"><a href="#fr-hicp">Инфляция во Франции и Испании замедлилась сильнее ожиданий: HICP Франции 3,2% при прогнозе 3,6%</a><span class="where">Данные · Франция</span></div>
+        <span class="tag is-high">высокое</span>
+      </li>
+      <li class="is-medium">
+        <div class="headline"><a href="#spain-election">Испания: блок PP и Vox получил абсолютное большинство на досрочных выборах</a><span class="where">Фискальная политика и долг</span></div>
+        <span class="tag is-medium">среднее</span>
+      </li>
+      <li class="is-medium">
+        <div class="headline"><a href="#hormuz-mines">КСИР заявляет о подрыве танкеров на минах в Ормузском проливе, CENTCOM опровергает</a><span class="where">Геополитика</span></div>
+        <span class="tag is-medium">среднее</span>
+      </li>
+      <li class="is-medium">
+        <div class="headline"><a href="#opec-2027">ОПЕК+ не согласовала квоты на 2027 год и отложила решение до июня</a><span class="where">Энергетика и сырьё</span></div>
+        <span class="tag is-medium">среднее</span>
+      </li>
+      <li class="is-medium">
+        <div class="headline"><a href="#chips-rebound">Отскок полупроводников: индекс чипов +4,7%, Sandisk +16%, Micron +7,6%</a><span class="where">Полупроводники</span></div>
+        <span class="tag is-medium">среднее</span>
+      </li>
+      <li class="is-medium">
+        <div class="headline"><a href="#cn-pmi">Китай: PMI обрабатывающей промышленности NBS 49,4 — второй месяц ниже 50</a><span class="where">Данные · Китай</span></div>
+        <span class="tag is-medium">среднее</span>
+      </li>
+      <li class="is-medium">
+        <div class="headline"><a href="#kr-fund">Корея: KOSPI вырос более чем на 3% на ожиданиях фонда стабилизации рынка</a><span class="where">Регионы · Южная Корея</span></div>
+        <span class="tag is-medium">среднее</span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="markets">
+    <h2><span class="n">02</span>Рынки</h2>
+    <div class="markets">
+      <div class="tile is-up">
+        <div class="name">US 10y</div>
+        <div class="value">4,94%</div>
+        <div class="chg">+1 б.п.</div>
+        <div class="asof">30.11, азиатская сессия</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Bund 10y</div>
+        <div class="value">3,27%</div>
+        <div class="chg">+1 б.п.</div>
+        <div class="asof">закр. 27.11</div>
+      </div>
+      <div class="tile is-flat">
+        <div class="name">EUR/USD</div>
+        <div class="value">1,0940</div>
+        <div class="chg">±0,00%</div>
+        <div class="asof">30.11, азиатская сессия</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">USD/JPY</div>
+        <div class="value">159,44</div>
+        <div class="chg">−0,06%</div>
+        <div class="asof">30.11, азиатская сессия</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Индекс доллара (DXY)</div>
+        <div class="value">104,08</div>
+        <div class="chg">+0,07%</div>
+        <div class="asof">30.11, азиатская сессия</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">Brent</div>
+        <div class="value">95,44 $</div>
+        <div class="chg">−1,2%</div>
+        <div class="asof">закр. 27.11</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Золото</div>
+        <div class="value">3 652,33 $</div>
+        <div class="chg">+2,41%</div>
+        <div class="asof">закр. 27.11</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">S&amp;P 500</div>
+        <div class="value">7 297,49</div>
+        <div class="chg">+1,6%</div>
+        <div class="asof">закр. 27.11 (короткая сессия)</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Nasdaq Composite</div>
+        <div class="value">24 129,50</div>
+        <div class="chg">+2,3%</div>
+        <div class="asof">закр. 27.11 (короткая сессия)</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Dow Jones</div>
+        <div class="value">50 774,94</div>
+        <div class="chg">+1,2%</div>
+        <div class="asof">закр. 27.11 (короткая сессия)</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Фьючерс S&amp;P 500</div>
+        <div class="value">—</div>
+        <div class="chg">+0,6%</div>
+        <div class="asof">30.11, азиатская сессия</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Euro Stoxx 50</div>
+        <div class="value">6 089,20</div>
+        <div class="chg">+1,24%</div>
+        <div class="asof">закр. 27.11</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">DAX</div>
+        <div class="value">25 441,24</div>
+        <div class="chg">+0,90%</div>
+        <div class="asof">закр. 27.11</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Nikkei 225</div>
+        <div class="value">59 465,29</div>
+        <div class="chg">+1,3%</div>
+        <div class="asof">30.11, 03:30</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Hang Seng</div>
+        <div class="value">22 746,10</div>
+        <div class="chg">+0,2%</div>
+        <div class="asof">30.11, 03:30</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">KOSPI</div>
+        <div class="value">5 094,41</div>
+        <div class="chg">+3,6%</div>
+        <div class="asof">30.11, внутри дня</div>
+      </div>
+    </div>
+    <p class="note">Источники: <a href="https://investing.com/news/economy-news/dollar-hovers-near-20month-high-on-ai-rally-hawkish-fed-bets-5054807" target="_blank" rel="noopener">Reuters через Investing.com</a> (EUR/USD, USD/JPY, DXY; изменение USD/JPY и DXY рассчитано к пятничным уровням 159,54 и 104,01 по данным <a href="https://www.tipranks.com/news/u-s-dollar-nears-three-month-winning-streak-while-yen-approaches-160-and-pound-outpaces-euro" target="_blank" rel="noopener">TipRanks</a> и <a href="https://www.tradingview.com/news/stocktwits:40cb5a01f094b:0-the-weekly-spread-what-shaped-us-treasury-yields-and-the-dollar-this-week/" target="_blank" rel="noopener">Stocktwits</a>), <a href="https://za.investing.com/news/stock-market-news/asian-stocks-extend-rebound-as-ai-recovery-korean-fund-plans-lift-sentiment-4600356" target="_blank" rel="noopener">Investing.com/Reuters</a> (US 10y, фьючерсы, KOSPI), <a href="https://tradingeconomics.com/germany/government-bond-yield" target="_blank" rel="noopener">Trading Economics</a> (Bund), <a href="https://energynow.com/2026/11/oil-prices-fall-friday-as-markets-await-opec-decision-brent-posts-first-weekly-gain-in-november-wti-extends-losing-streak/" target="_blank" rel="noopener">EnergyNow</a> (Brent), <a href="https://goldprice.com/gold-price-today" target="_blank" rel="noopener">GoldPrice.com</a> (золото), <a href="https://finance.yahoo.com/markets/live/stock-market-today-firday-november-27-dow-sp-500-nasdaq-black-friday-holiday-091152065.html" target="_blank" rel="noopener">Yahoo Finance</a> (индексы США), <a href="https://www.ad-hoc-news.de/boerse/news/marktberichte/euro-stoxx-50-closes-1-24-prozent-higher-as-tech-miners-rally/70563111" target="_blank" rel="noopener">ad-hoc-news</a> (Euro Stoxx 50), <a href="https://www.alertachart.com/news/2026-11-27-european-close-27-november-dax-0-9-ftse-100-0-8-3e4735" target="_blank" rel="noopener">Alertachart</a> (DAX), <a href="https://www.france24.com/en/live-news/20261130-asian-markets-extend-gains-as-tech-firms-build-on-recovery" target="_blank" rel="noopener">AFP через France 24</a> (Nikkei, Hang Seng)</p>
+  </section>
+
+  <section id="data">
+    <h2><span class="n">03</span>Вышедшие данные</h2>
+    <div class="table-scroll">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Показатель</th>
+            <th class="r">Факт</th>
+            <th class="r">Консенсус</th>
+            <th class="r">Пред.</th>
+            <th>Сюрприз</th>
+            <th>Влияние</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="fr-hicp">
+            <td class="what"><a href="https://piqmarkets.com/story/french-november-harmonized-inflation-slows-to-3-2-below-forecasts" target="_blank" rel="noopener">FR · HICP, предв., г/г</a><small>ноябрь · 27.11, 08:45</small></td>
+            <td class="r num actual">3,2%</td>
+            <td class="r num">3,6%</td>
+            <td class="r num">3,7%</td>
+            <td><span class="flag is-below">▼ Ниже</span></td>
+            <td><span class="tag is-high">высокое</span></td>
+          </tr>
+          <tr id="fr-cpi">
+            <td class="what"><a href="https://admiralmarkets.com/analytics/traders-blog/france-inflation-november-2026" target="_blank" rel="noopener">FR · ИПЦ, предв., г/г</a><small>ноябрь · 27.11, 08:45</small></td>
+            <td class="r num actual">2,9%</td>
+            <td class="r num">3,2%</td>
+            <td class="r num">3,4%</td>
+            <td><span class="flag is-below">▼ Ниже</span></td>
+            <td><span class="tag is-medium">среднее</span></td>
+          </tr>
+          <tr id="es-cpi">
+            <td class="what"><a href="https://mlq.ai/news/french-inflation-cools-to-29-and-spains-to-41-in-november/" target="_blank" rel="noopener">ES · ИПЦ, предв., г/г</a><small>ноябрь · 27.11, 09:00</small></td>
+            <td class="r num actual">4,1%</td>
+            <td class="r num">—</td>
+            <td class="r num">4,9%</td>
+            <td>—</td>
+            <td><span class="tag is-medium">среднее</span></td>
+          </tr>
+          <tr id="cn-pmi">
+            <td class="what"><a href="https://www.fxstreet.com/news/chinas-nbs-manufacturing-pmi-rises-to-494-in-november-non-manufacturing-pmi-steadies-at-497-202611300132" target="_blank" rel="noopener">CN · PMI обрабатывающей промышленности (NBS)</a><small>ноябрь · 02:30</small></td>
+            <td class="r num actual">49,4</td>
+            <td class="r num">49,4</td>
+            <td class="r num">49,3</td>
+            <td><span class="flag is-inline">= В линию</span></td>
+            <td><span class="tag is-medium">среднее</span></td>
+          </tr>
+          <tr id="cn-nmpmi">
+            <td class="what"><a href="https://www.newsquawk.com/headlines/chinese-nbs-non-manufacturing-pmi-nov-497-vs-exp-496-prev-497" target="_blank" rel="noopener">CN · PMI непроизводственного сектора (NBS)</a><small>ноябрь · 02:30</small></td>
+            <td class="r num actual">49,7</td>
+            <td class="r num">49,6</td>
+            <td class="r num">49,7</td>
+            <td><span class="flag is-above">▲ Выше</span></td>
+            <td><span class="tag is-low">низкое</span></td>
+          </tr>
+          <tr id="jp-ip">
+            <td class="what"><a href="https://www.japantimes.co.jp/business/2026/11/30/economy/industrial-production-october/" target="_blank" rel="noopener">JP · Промышленное производство, предв., м/м</a><small>октябрь · 00:50</small></td>
+            <td class="r num actual">−1,6%</td>
+            <td class="r num">+2,1%</td>
+            <td class="r num">+2,0%</td>
+            <td><span class="flag is-below">▼ Ниже</span></td>
+            <td><span class="tag is-medium">среднее</span></td>
+          </tr>
+          <tr id="jp-retail">
+            <td class="what"><a href="https://uk.investing.com/news/economic-indicators/japan-industrial-production-unexpectedly-eases-in-oct-retail-sales-rise-5007727" target="_blank" rel="noopener">JP · Розничные продажи, г/г</a><small>октябрь · 00:50</small></td>
+            <td class="r num actual">3,6%</td>
+            <td class="r num">2,7%</td>
+            <td class="r num">2,3%</td>
+            <td><span class="flag is-above">▲ Выше</span></td>
+            <td><span class="tag is-low">низкое</span></td>
+          </tr>
+          <tr id="jp-tokyo-cpi">
+            <td class="what"><a href="https://www.japantimes.co.jp/business/2026/11/27/economy/tokyo-inflation-november/" target="_blank" rel="noopener">JP · Базовый ИПЦ Токио (без свежих продуктов), г/г</a><small>ноябрь · 27.11, 00:30</small></td>
+            <td class="r num actual">2,9%</td>
+            <td class="r num">3,0%</td>
+            <td class="r num">2,6%</td>
+            <td><span class="flag is-below">▼ Ниже</span></td>
+            <td><span class="tag is-medium">среднее</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Инфляцию во Франции снизили топливо и услуги: рост цен на энергию замедлился до 19,2% г/г с 24,1%, на услуги — до 2,3% с 2,6%. Базовый показатель INSEE в предварительной оценке не публикует. ИПЦ Токио вышел 27.11 в 00:30, до начала периода; основная реакция иены пришлась на пятничные торги. <a href="https://admiralmarkets.com/analytics/traders-blog/france-inflation-november-2026" target="_blank" rel="noopener">↗</a></p>
+  </section>
+
+  <section id="policy">
+    <h2><span class="n">04</span>Макро и политика</h2>
+
+    <article class="card is-preview" id="de-cpi-preview">
+      <span class="kicker">Сегодня в фокусе · 14:00</span>
+      <h4><a href="https://tradingeconomics.com/germany/inflation-cpi" target="_blank" rel="noopener">Германия: предварительный ИПЦ за ноябрь</a></h4>
+      <div class="tags">
+        <span class="tag is-high">Влияние: высокое</span>
+      </div>
+      <dl>
+        <dt>Ожидания</dt><dd>Консенсус 2,8% г/г, в октябре тоже 2,8% (Trading Economics). Рынок оценивает вероятность повышения ставки ЕЦБ на 25 б.п. 17 декабря примерно в 96%. В 11:00 выходит предварительная инфляция Италии (HICP в октябре — 5,6%), во вторник в 11:00 — еврозона (консенсус 3,9% после 4,0%).</dd>
+        <dt>Что удивит</dt><dd>Ниже 2,6% продолжит пятничную тенденцию Франции и Испании и даст первые сомнения в декабрьском повышении. 3,0% и выше закрепит повышение и усилит разговоры о продолжении цикла в 2027 году.</dd>
+      </dl>
+      <div class="estimate">
+        <span class="label">Оценка · реакция рынка</span>
+        <p>Повышение уже почти полностью в цене, поэтому слабая цифра сдвинет рынок сильнее сильной. Если и Германия выйдет ниже, вероятнее всего снизятся доходности двухлетних Schatz и курс евро, который и так держится около 20-месячного минимума к доллару. Европейские банки — бенефициары высоких ставок — могут отстать от рынка. Для DAX более мягкая инфляция в целом позитивна.</p>
+      </div>
+      <div class="src">Источник: <a href="https://tradingeconomics.com/germany/inflation-cpi" target="_blank" rel="noopener">Trading Economics</a>, <a href="https://ca.headtopics.com/news/weekly-economic-calendar-key-reports-and-earnings-from-nov-90248200" target="_blank" rel="noopener">обзор недели (вероятность повышения ЕЦБ)</a>, <a href="https://admiralmarkets.com/analytics/traders-blog/eurozone-inflation-november-2026-flash-preview" target="_blank" rel="noopener">Admiral Markets (консенсус по еврозоне)</a></div>
+    </article>
+
+    <h3 class="subhead">Центробанки</h3>
+    <article class="card is-medium" id="fed-blackout">
+      <h4><a href="https://247wallst.com/investing/2026/11/28/the-fed-enters-its-blackout-period-this-weekend-with-a-december-rate-hike-100-priced-in/" target="_blank" rel="noopener">ФРС вошла в период тишины; повышение 9 декабря рынок считает почти решённым</a></h4>
+      <div class="tags">
+        <span class="tag is-medium">Влияние: среднее</span>
+        <span class="tag is-negative">Негатив: заёмщики в долларах, облигации, валюты EM</span>
+        <span class="tag">Масштаб: <b>Глобально</b></span>
+        <span class="tag">Сюрприз: <b>нет, в цене</b></span>
+        <span class="tag is-confirmed">Подтверждено</span>
+      </div>
+      <p class="facts">С выходных у членов FOMC период тишины перед заседанием 8–9 декабря. Фьючерсы оценивают вероятность повышения на 25 б.п. в 94–100% (данные источников расходятся), вариант с 50 б.п. рынок почти исключил. ФРС уже повышала ставку на четверть пункта в сентябре, впервые за три года. PCE за октябрь — 3,8% г/г, базовый — 3,3%. В пятницу на короткой сессии доходности казначейских облигаций выросли на 6–8 б.п.: 10-летние — до ~4,93%, 2-летние — до 4,72%. Индекс доллара закрылся около 104,0, немного ниже 20-месячного максимума 104,5–104,6 от 23.11.</p>
+      <div class="estimate">
+        <span class="label">Оценка · последствия</span>
+        <p>Без комментариев ФРС главным ориентиром становятся данные по рынку труда в пятницу. Повышение в декабре уже в цене, поэтому рынок будет торговать январский шаг: сильные данные поднимут короткие доходности и доллар, ипотечные ставки и финансирование EM станут дороже. Слабые данные — главный шанс для продолжения отскока акций.</p>
+      </div>
+      <div class="src">Источник: <a href="https://247wallst.com/investing/2026/11/28/the-fed-enters-its-blackout-period-this-weekend-with-a-december-rate-hike-100-priced-in/" target="_blank" rel="noopener">24/7 Wall St.</a>, <a href="https://www.marketscreener.com/news/week-ahead-for-fx-bonds-key-labor-data-in-focus-ahead-of-fed-s-december-rate-decision-ce7851ded88ff425" target="_blank" rel="noopener">MarketScreener/Reuters</a>, <a href="https://stocktwits.com/news-articles/markets/equity/the-weekly-spread-what-shaped-us-treasury-yields-and-the-dollar-this-week-1/cNbmPyOR91X" target="_blank" rel="noopener">Stocktwits</a></div>
+    </article>
+    <article class="card is-medium" id="boe-pill">
+      <h4><a href="https://uk.finance.yahoo.com/news/bank-england-likely-raise-rates-090610709.html" target="_blank" rel="noopener">Пилл (Банк Англии): после декабря, вероятно, понадобятся повышения и в 2027 году</a></h4>
+      <div class="tags">
+        <span class="tag is-medium">Влияние: среднее</span>
+        <span class="tag is-mixed">Смешанно: + фунт, − гилты и британские заёмщики</span>
+        <span class="tag">Масштаб: <b>Страна</b></span>
+        <span class="tag">Сюрприз: <b>частично, более жёсткий ориентир на 2027</b></span>
+        <span class="tag is-reported">По данным СМИ</span>
+      </div>
+      <p class="facts">Главный экономист Банка Англии Хью Пилл в интервью FT сказал, что после повышения в декабре ставки, вероятно, придётся поднимать и в 2027 году. Ноябрьское повышение до 4,0% он назвал «значительным шагом», но, по его словам, «предстоит пройти ещё». Главный риск — вторичные эффекты энергетического шока. Вероятность повышения 17 декабря рынок оценивал на 29.11 в 79%, на два пункта выше, чем днём ранее (по данным Polymarket). Банк ждёт пика инфляции на уровне 4,9% в 2027 году.</p>
+      <div class="estimate">
+        <span class="label">Оценка · последствия</span>
+        <p>Сигнал о затяжном цикле поддерживает короткие гилты под давлением, а двухлетние доходности — около 5%. Для домохозяйств с ипотекой это означает дорогое рефинансирование, для бюджета — растущие расходы на обслуживание долга. Фунт выигрывает от разницы ставок, но ухудшение прогноза роста ограничивает этот эффект.</p>
+      </div>
+      <div class="src">Источник: <a href="https://uk.finance.yahoo.com/news/bank-england-likely-raise-rates-090610709.html" target="_blank" rel="noopener">FT через Yahoo Finance</a>, <a href="https://en.coinotag.com/bank-of-england-december-rate-hike-odds-79-polymarket" target="_blank" rel="noopener">Coinotag (вероятности)</a></div>
+    </article>
+
+    <h3 class="subhead">Фискальная политика и долг</h3>
+    <article class="card is-medium" id="spain-election">
+      <h4><a href="https://www.upi.com/Top_News/World-News/2026/11/29/spain-election/6371795964704" target="_blank" rel="noopener">Испания: PP и Vox получили абсолютное большинство в Конгрессе, Санчес признал поражение</a></h4>
+      <div class="tags">
+        <span class="tag is-medium">Влияние: среднее</span>
+        <span class="tag is-mixed">Смешанно: + испанские банки и застройщики, − неопределённость для госдолга</span>
+        <span class="tag">Масштаб: <b>Страна</b></span>
+        <span class="tag">Сюрприз: <b>нет, опросы предсказывали победу PP</b></span>
+        <span class="tag is-confirmed">Подтверждено</span>
+      </div>
+      <p class="facts">Досрочные выборы 29.11 назначили после того, как Конгресс отклонил два жилищных декрета правительства. По предварительным итогам (подсчитано более 99%), Народная партия Фейхоо получила 132 места, PSOE — 116, Vox — 52 (было 33). У правого блока 184 места при необходимых 176, с UPN — 187. Санчес позвонил Фейхоо и поздравил его. Коалиционного соглашения пока нет, Vox становится ключевым партнёром.</p>
+      <div class="estimate">
+        <span class="label">Оценка · последствия</span>
+        <p>Ясное большинство снимает риск затяжного тупика, поэтому спред испанских облигаций к Bund, скорее всего, отреагирует умеренно. Рынок будет ждать бюджетной программы PP: налоговые послабления при инфляции 4,1% и росте ставок ЕЦБ могут сделать дефицит предметом торга. Испанским банкам и застройщикам выгодна смена жилищной политики, а влияние Vox добавляет политический риск в отношениях с ЕС.</p>
+      </div>
+      <div class="src">Источник: <a href="https://www.upi.com/Top_News/World-News/2026/11/29/spain-election/6371795964704" target="_blank" rel="noopener">UPI</a>, <a href="https://www.catalannews.com/politics/item/spanish-election-results-november-29-2026" target="_blank" rel="noopener">Catalan News</a>, <a href="https://www.aljazeera.com/news/2026/11/27/spains-2026-election-explained-in-maps-and-charts" target="_blank" rel="noopener">Al Jazeera</a></div>
+    </article>
+
+    <h3 class="subhead">Энергетика и сырьё</h3>
+    <article class="card is-medium" id="opec-2027">
+      <h4><a href="https://www.cnbc.com/2026/11/29/opec-oil-output-iran-war.html" target="_blank" rel="noopener">ОПЕК+ не опубликовала квоты на 2027 год: текущие цели сохранены на I квартал, решение — в июне</a></h4>
+      <div class="tags">
+        <span class="tag is-medium">Влияние: среднее</span>
+        <span class="tag is-mixed">Смешанно: + импортёры нефти (нет сокращений), − единство картеля</span>
+        <span class="tag">Масштаб: <b>Глобально</b></span>
+        <span class="tag">Сюрприз: <b>частично, квоты ждали сейчас</b></span>
+        <span class="tag is-confirmed">Подтверждено</span>
+      </div>
+      <p class="facts">Онлайн-встреча министров 29.11 завершилась без квот на 2027 год. Разногласия касаются новых базовых уровней добычи: Ирак оспорил оценку своих мощностей внешними консультантами и пригрозил выйти из группы, если квоту не повысят. По словам делегатов и Алжира, текущие цели действуют в I квартале 2027 года. Формальное решение перенесено на министерскую встречу в июне (по данным СМИ, 6 июня). Brent в пятницу завершил торги на 95,44 $ (−1,2%), за неделю — около +3%. В понедельник в начале азиатской сессии баррель стоил 94,94 $, к концу ноября Brent идёт на падение примерно на 20% за месяц.</p>
+      <div class="estimate">
+        <span class="label">Оценка · последствия</span>
+        <p>Отсутствия сокращений рынок ждал, поэтому прямой эффект на цену невелик. Важнее, что раскол по базовым уровням повышает риск ценовой войны в 2027 году, если Ирак выйдет из группы. Для инфляции в Европе и Великобритании это скорее хорошая новость: дешевле топливо — ниже риск вторичных эффектов, из-за которых сейчас повышают ставки.</p>
+      </div>
+      <div class="src">Источник: <a href="https://www.cnbc.com/2026/11/29/opec-oil-output-iran-war.html" target="_blank" rel="noopener">CNBC</a>, <a href="https://www.bloomberg.com/news/articles/2026-11-29/opec-to-keep-output-quotas-flat-in-first-quarter-delegates-say" target="_blank" rel="noopener">Bloomberg</a>, <a href="https://www.washingtonpost.com/world/2026/11/29/opec-set-oil-production-targets-2027-amid-internal-divisions/" target="_blank" rel="noopener">Washington Post</a>, <a href="https://mlq.ai/news/oil-heads-for-a-20-november-drop-as-iran-claims-new-hormuz-mine-strikes/" target="_blank" rel="noopener">MLQ (цены в понедельник)</a></div>
+    </article>
+
+    <h3 class="subhead">Геополитика</h3>
+    <article class="card is-medium" id="hormuz-mines">
+      <h4><a href="https://www.middleeastmonitor.com/20261129-iran-says-2-violating-oil-tankers-hit-sea-mines-catch-fire-in-strait-of-hormuz/" target="_blank" rel="noopener">Иран заявляет о подрыве танкеров на минах в Ормузском проливе; США говорят, что маршруты свободны</a></h4>
+      <div class="tags">
+        <span class="tag is-medium">Влияние: среднее</span>
+        <span class="tag is-negative">Негатив: импортёры нефти, морские перевозки и страхование</span>
+        <span class="tag">Масштаб: <b>Глобально</b></span>
+        <span class="tag">Сюрприз: <b>частично, эскалация на фоне войны</b></span>
+        <span class="tag is-reported">По данным СМИ</span>
+      </div>
+      <p class="facts">В ночь на 29.11 и в воскресенье ВМС Ирана и КСИР заявили, что два, а затем и третий танкер подорвались на минах и загорелись. По версии КСИР, одним из них был супертанкер с более чем 2 млн баррелей нефти. Суда, по словам Тегерана, шли «несанкционированными» маршрутами. Названия судов не раскрыты, независимого подтверждения нет. CENTCOM сообщил, что нанёс удар по иранскому судну при попытке постановки мин, а основные маршруты транзита свободны (по данным СМИ). Экспорт из Персидского залива, по данным Kpler, держится около 15 млн барр./сут. Глава МИД Ирана Аракчи сказал, что «двухдневное предложение» об открытии пролива остаётся в силе, если США выполнят требования Тегерана.</p>
+      <div class="estimate">
+        <span class="label">Оценка · последствия</span>
+        <p>Пока поставки не прерываются, нефть почти не реагирует: Brent в понедельник утром даже дешевеет. Но фрахт и страхование танкеров дорожают, а при подтверждении потерь судов премия за риск может быстро вернуться. Это главный источник риска повышения для инфляционных прогнозов ЕЦБ и Банка Англии на декабрь.</p>
+      </div>
+      <div class="src">Источник: <a href="https://www.middleeastmonitor.com/20261129-iran-says-2-violating-oil-tankers-hit-sea-mines-catch-fire-in-strait-of-hormuz/" target="_blank" rel="noopener">Middle East Monitor</a>, <a href="https://www.yahoo.com/news/politics/articles/iran-live-updates-tehran-says-093556957.html" target="_blank" rel="noopener">Yahoo News</a>, <a href="https://www.aljazeera.com/news/2026/11/30/irans-two-day-proposal-to-open-strait-of-hormuz-on-table-araghchi-says" target="_blank" rel="noopener">Al Jazeera</a>, <a href="https://mlq.ai/news/oil-heads-for-a-20-november-drop-as-iran-claims-new-hormuz-mine-strikes/" target="_blank" rel="noopener">MLQ</a></div>
+    </article>
+  </section>
+
+  <section id="companies">
+    <h2><span class="n">05</span>Компании по секторам</h2>
+    <h3 class="subhead">Полупроводники</h3>
+    <article class="card is-medium" id="chips-rebound">
+      <h4><a href="https://www.staradvertiser.com/2026/11/27/breaking-news/wall-street-rallies-as-battered-ai-stocks-rebound/" target="_blank" rel="noopener">Micron, Sandisk, Nvidia: отскок ИИ-акций после ноябрьского обвала, лидируют память и хранение</a></h4>
+      <div class="tags">
+        <span class="tag is-medium">Влияние: среднее</span>
+        <span class="tag is-positive">Позитив: производители памяти, поставщики ИИ-инфраструктуры</span>
+        <span class="tag">Масштаб: <b>Сектор</b></span>
+        <span class="tag">Сюрприз: <b>нет, технический отскок</b></span>
+        <span class="tag is-against-trend">Против тренда сектора</span>
+        <span class="tag is-confirmed">Подтверждено</span>
+      </div>
+      <p class="facts">На короткой пятничной сессии 27.11 индекс полупроводников вырос на 4,7%. Sandisk подорожал на 15,96%: Kioxia запустила 144 SSD в стойке Nvidia GB200 как около 1,1 ПБ расширенной памяти. Micron прибавил 7,60% на ожиданиях дефицита памяти в 2027 году. Nvidia выросла лишь на 0,8% и остаётся более чем на 37% ниже октябрьского рекорда. Ранее, 23.11, акции Nvidia взлетели на 31,5% после возвращения Дженсена Хуанга на пост CEO, но затем частично откатились. В понедельник фьючерсы на Nasdaq 100 растут на 0,7–0,9%, Taiex — на 2,4%.</p>
+      <div class="estimate">
+        <span class="label">Оценка · сигнал для сектора</span>
+        <p>Отскок концентрирован в памяти, где ценовой цикл подтверждается фундаментально. Отставание Nvidia показывает, что рынок дисконтирует риски экспортного контроля и управления: 3 декабря Хуанг выступит в Сенате. Для поставщиков из Кореи и Тайваня (SK Hynix, Samsung, TSMC) это позитивный сигнал. Но ноябрьская коррекция ещё не отыграна, и отчёт Marvell во вторник станет проверкой спроса на ИИ-железо.</p>
+      </div>
+      <div class="src">Источник: <a href="https://www.staradvertiser.com/2026/11/27/breaking-news/wall-street-rallies-as-battered-ai-stocks-rebound/" target="_blank" rel="noopener">AP через Star-Advertiser</a>, <a href="https://currentlogic.substack.com/p/dispersion-brief-nov-27-2026" target="_blank" rel="noopener">Current Logic</a>, <a href="https://www.cnn.com/2026/11/23/markets/us-stocks-rebound-intl" target="_blank" rel="noopener">CNN (23.11)</a></div>
+    </article>
+
+    <h3 class="subhead">Розничная торговля</h3>
+    <article class="card is-medium" id="black-friday">
+      <h4><a href="https://www.washingtontimes.com/news/2026/nov/28/us-shoppers-spent-billions-black-friday-seeking-wide-ranging-deals/" target="_blank" rel="noopener">Ритейл США: рекордные онлайн-продажи в «чёрную пятницу» — 13,1 млрд $ (+11,1%) по данным Adobe</a></h4>
+      <div class="tags">
+        <span class="tag is-medium">Влияние: среднее</span>
+        <span class="tag is-positive">Позитив: онлайн-ритейлеры, платёжные системы</span>
+        <span class="tag">Масштаб: <b>Сектор</b></span>
+        <span class="tag">Сюрприз: <b>да, выше прогноза Adobe 12,9 млрд $</b></span>
+        <span class="tag is-in-trend">В русле тренда сектора</span>
+        <span class="tag is-confirmed">Подтверждено</span>
+      </div>
+      <p class="facts">Adobe насчитала 13,1 млрд $ онлайн-продаж в США 27.11 — на 11,1% больше, чем годом ранее (11,8 млрд $), и выше сентябрьского прогноза в 12,9 млрд $. Salesforce оценил рост числа заказов в 5% г/г, а мировые онлайн-продажи — в рекордные 82,7 млрд $, из них 19,1 млрд $ в США. По данным Mastercard SpendingPulse, розничные продажи без бензина и автомобилей (магазины и онлайн) выросли на 5,8% г/г. Посещаемость магазинов снизилась (по данным СМИ).</p>
+      <div class="estimate">
+        <span class="label">Оценка · сигнал для сектора</span>
+        <p>Номинальный рост сильный, но часть его — инфляция при PCE 3,8%, реальный рост скромнее. Продолжается сдвиг в онлайн, на который опирается Amazon, а офлайн-сетям с падающим трафиком приходится давать скидки за счёт маржи. Для ФРС устойчивое потребление — довод в пользу повышения ставки.</p>
+      </div>
+      <div class="src">Источник: <a href="https://www.washingtontimes.com/news/2026/nov/28/us-shoppers-spent-billions-black-friday-seeking-wide-ranging-deals/" target="_blank" rel="noopener">AP через Washington Times</a>, <a href="https://www.thestar.com.my/tech/tech-news/2026/11/28/us-black-friday-online-sales-to-cross-13-billion-adobe-says" target="_blank" rel="noopener">Reuters через The Star</a>, <a href="https://www.indexbox.io/blog/black-friday-online-sales-hit-record-131-billion-as-store-traffic-declines/" target="_blank" rel="noopener">IndexBox</a></div>
+    </article>
+
+    <h3 class="subhead">Финансовая инфраструктура</h3>
+    <article class="card is-low" id="db-allfunds">
+      <h4><a href="https://bloomberg.com/news/articles/2026-11-27/deutsche-boerse-s-5-3-billion-allfunds-deal-gets-eu-approval" target="_blank" rel="noopener">Deutsche Börse: ЕС без условий одобрил покупку Allfunds за 5,3 млрд €</a></h4>
+      <div class="tags">
+        <span class="tag is-low">Влияние: низкое</span>
+        <span class="tag is-positive">Позитив: Deutsche Börse, акционеры Allfunds</span>
+        <span class="tag">Масштаб: <b>Компания</b></span>
+        <span class="tag">Сюрприз: <b>нет, ожидалось</b></span>
+        <span class="tag is-in-trend">В русле тренда сектора</span>
+        <span class="tag is-confirmed">Подтверждено</span>
+      </div>
+      <p class="facts">27.11 Еврокомиссия без условий одобрила сделку на ~5,3 млрд € (около 5,8 млрд $): регулятор не нашёл проблем с конкуренцией ни на одном из изученных рынков.</p>
+      <div class="estimate">
+        <span class="label">Оценка · сигнал для сектора</span>
+        <p>Биржевые операторы продолжают уходить из волатильного трейдинга в стабильные комиссионные доходы от дистрибуции фондов и данных. Одобрение без условий снижает регуляторный риск для похожих сделок в европейской финансовой инфраструктуре.</p>
+      </div>
+      <div class="src">Источник: <a href="https://bloomberg.com/news/articles/2026-11-27/deutsche-boerse-s-5-3-billion-allfunds-deal-gets-eu-approval" target="_blank" rel="noopener">Bloomberg</a></div>
+    </article>
+  </section>
+
+  <section id="regions">
+    <h2><span class="n">06</span>По регионам</h2>
+    <div class="regions">
+      <div class="region">
+        <div class="rname">Южная Корея</div>
+        <ul>
+          <li id="kr-fund">KOSPI вырос в понедельник на 3–4,5% и вернулся выше 5 000 пунктов: участники совещания под председательством FSC договорились внести средства в фонд стабилизации рынка (~10,76 трлн вон) и нарастить взносы. Размер расширения не раскрыт. 25.11 индекс падал на 6,16%. <a href="https://www.koreatimes.co.kr/economy/20261130/seoul-stocks-up-over-3-monday-morning-on-hopes-for-market-stabilization-fund" target="_blank" rel="noopener">↗</a></li>
+        </ul>
+      </div>
+      <div class="region">
+        <div class="rname">Япония</div>
+        <ul>
+          <li id="jp-yen">Доллар — около 159,4–159,6 иены, у отметки 160, которую трейдеры считают возможным триггером интервенций. Аналитики HSBC ждут диапазона 156–160. Большинство экономистов в опросе Reuters ждут повышения ставки Банка Японии на заседании 17–18 декабря. <a href="https://investing.com/news/economy-news/dollar-hovers-near-20month-high-on-ai-rally-hawkish-fed-bets-5054807" target="_blank" rel="noopener">↗</a></li>
+        </ul>
+      </div>
+      <div class="region">
+        <div class="rname">Китай</div>
+        <ul>
+          <li id="cn-pmi-details">Внутри PMI производство вернулось к росту (50,5 после 49,8), новые заказы остались ниже 50 (49,4). Субиндекс ожиданий упал до 10-месячного минимума (52,6 после 53,4), композитный индекс вырос до 50,0. <a href="https://www.actionforex.com/live-comments/662461-china-pmi-manufacturing-edges-up-to-49-4-production-recovers-but-demand-lags/" target="_blank" rel="noopener">↗</a></li>
+        </ul>
+      </div>
+      <div class="region">
+        <div class="rname">Австралия</div>
+        <ul>
+          <li id="au-spending">По данным утренней сводки ABC, рост расходов домохозяйств замедлился: бюджеты ощущают пять повышений ставки RBA. <a href="https://abc.net.au/news/2026-11-30/asx-markets-business-live-news/107440418" target="_blank" rel="noopener">↗</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="big-picture">
+    <h2><span class="n">07</span>Общая картина</h2>
+    <div class="bigpicture">
+      <div class="label">Интерпретация, не факты</div>
+      <p>Мир синхронного ужесточения — ФРС, ЕЦБ, Банк Англии и Банк Японии готовятся повышать ставки в декабре — впервые получил заметный сигнал в обратную сторону. Нефть за ноябрь подешевела примерно на 20%, и это уже видно в инфляции Франции и Испании. Если сегодня немецкий ИПЦ, а во вторник данные еврозоны это подтвердят, декабрьские повышения останутся в силе, но рынок начнёт сомневаться в шагах 2027 года, особенно в Европе. Против этого работают два фактора: американские данные (сильное потребление, PCE 3,8%) держат доходности казначейских облигаций около 4,9–5%, а инциденты в Ормузском проливе сохраняют риск нового энергетического шока. Рост остаётся слабым: в Китае PMI ниже 50, в Японии промышленность неожиданно просела. Отскок рынка акций держится на ИИ-сегменте и короткой сессии с низкой ликвидностью.</p>
+      <div class="shifts">
+        <span class="tag shift is-down">Рост: риски вниз</span>
+        <span class="tag shift is-down">Инфляция: пик пройден в Европе</span>
+        <span class="tag shift is-flat">Ставки: декабрь в цене</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="outlook">
+    <h2><span class="n">08</span>Календарь</h2>
+
+    <div class="day">
+      <h3>Сегодня · Пн 30.11</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time">08:00</div>
+          <div>
+            <div class="ev">DE · Розничные продажи, октябрь</div>
+            <div class="cons">Ожидание: в фокусе спрос домохозяйств при инфляции около 3%</div>
+            <div class="why">Фон для немецкого ИПЦ и оценки роста в IV квартале.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">11:00</div>
+          <div>
+            <div class="ev">IT · ИПЦ/HICP, предварительно, ноябрь</div>
+            <div class="cons">Ожидание: замедление после HICP 5,6% в октябре, если повторится эффект топлива</div>
+            <div class="why">В октябре у Италии был самый сильный рост инфляции в еврозоне.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">11:30</div>
+          <div>
+            <div class="ev">IN · ВВП, июль–сентябрь</div>
+            <div class="cons">Ожидание: 7,4–7,8% г/г по оценкам экономистов; пред. 7,8%</div>
+            <div class="why">Сильная цифра укрепит ожидания повышения ставки RBI 4 декабря.</div>
+          </div>
+        </li>
+        <li class="is-key">
+          <div class="time">14:00</div>
+          <div>
+            <div class="ev">DE · ИПЦ, предварительно, ноябрь</div>
+            <div class="cons">Консенсус: <span class="num">2,8%</span> · пред.: <span class="num">2,8%</span></div>
+            <div class="why">Главный ориентир для инфляции еврозоны во вторник и для решения ЕЦБ 17 декабря.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">14:30</div>
+          <div>
+            <div class="ev">CA · ВВП, III квартал (в годовом выражении)</div>
+            <div class="cons">Консенсус: <span class="num">1,5%</span> · пред.: <span class="num">3,3%</span></div>
+            <div class="why">Замедление на фоне потери рабочих мест; важно для канадского доллара и Банка Канады.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <h3>Вт 01.12</h3>
+      <ul class="events">
+        <li class="is-key">
+          <div class="time">11:00</div>
+          <div>
+            <div class="ev">EZ · HICP, предварительно, ноябрь</div>
+            <div class="cons">Консенсус: <span class="num">3,9%</span> · пред.: <span class="num">4,0%</span></div>
+            <div class="why">Последние данные по инфляции перед ЕЦБ; Франция и Испания указывают на риск цифры ниже консенсуса.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">16:00</div>
+          <div>
+            <div class="ev">US · ISM обрабатывающей промышленности, ноябрь</div>
+            <div class="cons">Консенсус: <span class="num">55,0</span> · пред.: <span class="num">55,5</span></div>
+            <div class="why">Индекс цен (75,2 в октябре) — ключ к инфляционным ожиданиям ФРС.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time is-session">в течение дня</div>
+          <div>
+            <div class="ev">US · Хуанг (Nvidia): закрытые беседы в комитетах Палаты представителей</div>
+            <div class="cons">Ожидание: в фокусе поставки чипов в Китай и экспортный контроль</div>
+            <div class="why">Риск для всего ИИ-сегмента рынка.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time is-session">после закр.</div>
+          <div>
+            <div class="ev">US · Marvell, квартальный отчёт</div>
+            <div class="cons">Ожидание: прогноз компании — скорр. EPS 1,05–1,15 $; консенсус по выручке ~3,15 млрд $</div>
+            <div class="why">Проверка спроса на ИИ-железо после ноябрьской коррекции.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <h3>Ср 02.12</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time is-session">после закр.</div>
+          <div>
+            <div class="ev">US · Salesforce, квартальный отчёт</div>
+            <div class="cons">Ожидание: прогноз компании — скорр. EPS 3,42–3,44 $; выручка ~11,46 млрд $</div>
+            <div class="why">Индикатор корпоративных расходов на ПО и монетизации ИИ.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <h3>Чт 03.12</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time">16:00</div>
+          <div>
+            <div class="ev">US · ISM сферы услуг, ноябрь</div>
+            <div class="cons">Консенсус: <span class="num">54,6</span> · пред.: <span class="num">54,5</span></div>
+            <div class="why">Инфляция в услугах — главный аргумент ФРС в пользу повышений.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">16:00</div>
+          <div>
+            <div class="ev">US · Слушания Дженсена Хуанга в банковском комитете Сената</div>
+            <div class="cons">Ожидание: вопросы о поставках чипов в Китай и национальной безопасности</div>
+            <div class="why">Риск новых экспортных ограничений для Nvidia и поставщиков.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <h3>Пт 04.12</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time">05:30</div>
+          <div>
+            <div class="ev">IN · Решение RBI по ставке</div>
+            <div class="cons">Ожидание: +25 б.п. до 5,75% (56 из 61 экономиста в опросе Reuters)</div>
+            <div class="why">Ужесточение в крупнейшей EM-экономике на фоне сильного роста.</div>
+          </div>
+        </li>
+        <li class="is-key">
+          <div class="time">14:30</div>
+          <div>
+            <div class="ev">US · Занятость вне с/х, ноябрь</div>
+            <div class="cons">Консенсус: <span class="num">90 тыс.</span> · пред.: <span class="num">165 тыс.</span></div>
+            <div class="why">Последний крупный отчёт перед ФРС 8–9 декабря; безработица, по прогнозу, 4,1%. Задаст ожидания по январскому повышению.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <p>Метки «Оценка» и «Интерпретация» — аналитическое мнение, отделённое от фактов. «По данным СМИ» и «Слухи» — не подтверждено первоисточником.</p>
+  <p>Время везде берлинское.</p>
+</footer>
+
+</body>
+</html>
