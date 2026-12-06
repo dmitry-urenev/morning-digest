@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Дайджест · 06.12</title>
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --text: #1d1d1b;
+    --muted: #6b6963;
+    --faint: #9a978f;
+    --rule: #e6e3dc;
+    --tint: #f2f0ea;
+    --accent: #2f5bd3;
+    --pos: #16794a;
+    --neg: #b42323;
+    --mix: #9a6100;
+    --high: #c62828;
+    --med: #c98a00;
+    --low: #9aa1ab;
+    --estimate: #6b5fd0;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1d1f20;
+      --text: #e8e6e1;
+      --muted: #a09e98;
+      --faint: #74726d;
+      --rule: #2b2d30;
+      --tint: #1d1f21;
+      --accent: #8aa6ff;
+      --pos: #4cc58a;
+      --neg: #f07070;
+      --mix: #e3b04b;
+      --high: #f06262;
+      --med: #e3b04b;
+      --low: #6f7680;
+      --estimate: #a89ff2;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 56px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 var(--font);
+    -webkit-text-size-adjust: 100%;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* Masthead */
+  .masthead { padding-top: 40px; padding-bottom: 8px; }
+  .masthead .kicker { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .masthead h1 { margin: 4px 0 6px; font-size: 32px; line-height: 1.2; letter-spacing: -.01em; }
+  .masthead .meta { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 2px; color: var(--muted); font-size: 14px; }
+  .lede { margin: 18px 0 0; font-size: 19px; line-height: 1.5; }
+
+  /* Section nav */
+  nav.toc {
+    position: sticky; top: 0; z-index: 5;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  nav.toc .wrap { display: flex; gap: 18px; overflow-x: auto; padding-top: 12px; padding-bottom: 12px; scrollbar-width: none; }
+  nav.toc .wrap::-webkit-scrollbar { display: none; }
+  nav.toc a { flex: none; font-size: 13.5px; color: var(--muted); }
+  nav.toc a:hover { color: var(--text); text-decoration: none; }
+
+  /* Sections */
+  section { padding: 36px 0 4px; }
+  section > h2 {
+    display: flex; align-items: baseline; gap: 10px;
+    margin: 0 0 6px -46px; font-size: 28px; font-weight: 400; color: var(--muted);
+  }
+  section > h2 .n { color: var(--rule); font-family: var(--mono); font-weight: 400; }
+  h3.subhead { margin: 22px 0 0; font-size: 18px; text-transform: uppercase; font-weight: 400; color: var(--muted); }
+  .empty { color: var(--muted); font-style: italic; margin: 8px 0 0; }
+  .note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+
+  /* Story items: separated by whitespace and a hairline, no boxes */
+  .card { padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  .card:last-child { border-bottom: none; }
+  .card h4 { margin: 0 0 6px; font-size: 18px; line-height: 1.35; }
+  .card h4 a { color: var(--text); }
+  .card h4 a:hover { color: var(--accent); }
+  .card p { margin: 8px 0 0; }
+  .card .src { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .card .src a { word-break: break-word; }
+
+  /* Chips are plain inline labels; colour carries the value */
+  .tags { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; line-height: 18px; color: var(--muted); margin-bottom: 18px; }
+  .tag { color: var(--muted); }
+  .tag.is-high, .tag.is-medium, .tag.is-low, .tag.is-confirmed, .tag.is-reported, .tag.is-rumor { white-space: nowrap; }
+  .tag b { font-weight: 500; color: var(--text); }
+  .tag.is-high, .tag.is-medium, .tag.is-low { font-weight: 600; color: var(--text); }
+  .tag.is-high::before, .tag.is-medium::before, .tag.is-low::before {
+    content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px;
+  }
+  .tag.is-high::before { background: var(--high); }
+  .tag.is-medium::before { background: var(--med); }
+  .tag.is-low::before { background: var(--low); }
+  .tag.is-positive { color: var(--pos); }
+  .tag.is-negative { color: var(--neg); }
+  .tag.is-mixed { color: var(--mix); }
+  .tag.is-reported { color: var(--mix); font-style: italic; }
+  .tag.is-rumor { color: var(--neg); font-style: italic; }
+  .tag.is-against-trend { color: var(--mix); }
+  .tag.shift.is-up::before { content: "▲ "; font-size: 10px; }
+  .tag.shift.is-down::before { content: "▼ "; font-size: 10px; }
+  .tag.shift.is-flat::before { content: "● "; font-size: 8px; vertical-align: 1px; }
+
+  .estimate { margin: 16px 0; }
+  .estimate .label {
+    display: block; font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--estimate); font-weight: 700;
+  }
+  .estimate p { margin: 2px 0 0; }
+
+  /* Top stories: linked contents list */
+  ul.top { list-style: none; margin: 0; padding: 0; }
+  ul.top > li {
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--rule);
+  }
+  ul.top > li:last-child { border-bottom: none; }
+  ul.top > li::before {
+    content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--low);
+    transform: translateY(-2px);
+  }
+  ul.top > li.is-high::before { background: var(--high); }
+  ul.top > li.is-medium::before { background: var(--med); }
+  ul.top .headline { flex: 1; font-weight: 600; font-size: 16.5px; line-height: 1.4; }
+  ul.top .headline a { color: var(--text); }
+  ul.top .headline a:hover { color: var(--accent); }
+  ul.top .where { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+  ul.top .tag { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Jump target from the contents list */
+  .card:target, tr:target > td, li:target { animation: target-flash 2.4s ease-out; }
+  @keyframes target-flash {
+    from { background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
+  }
+
+  /* Today's focus */
+  .card.is-preview { margin-top: 14px; padding: 18px 20px; background: var(--tint); border-bottom: none; border-radius: 6px; }
+  .card .kicker {
+    display: block; font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin-bottom: 4px;
+  }
+  .card dl { display: grid; grid-template-columns: 120px 1fr; gap: 4px 14px; margin: 10px 0 0; }
+  .card dt { color: var(--muted); font-size: 14px; }
+  .card dd { margin: 0; }
+
+  /* Markets strip */
+  .markets {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 18px 20px; margin-top: 14px;
+  }
+  .tile .name { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .value { font: 600 20px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+  .tile .chg { font: 500 13px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+  .tile .asof { font-size: 11.5px; color: var(--faint); }
+  .tile.is-up .chg { color: var(--pos); }
+  .tile.is-up .chg::before { content: "▲ "; font-size: 10px; }
+  .tile.is-down .chg { color: var(--neg); }
+  .tile.is-down .chg::before { content: "▼ "; font-size: 10px; }
+  .tile.is-flat .chg { color: var(--muted); }
+  .tile.is-flat .chg::before { content: "● "; font-size: 8px; vertical-align: 2px; }
+
+  /* Data table */
+  .table-scroll { overflow-x: auto; margin-top: 8px; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 600px; }
+  table.data th, table.data td { padding: 10px 10px 10px 0; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.data tr:last-child td { border-bottom: none; }
+  table.data th { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  table.data td.r, table.data th.r { text-align: right; padding-right: 16px; }
+  table.data td.num { white-space: nowrap; }
+  table.data .actual { font-weight: 700; }
+  table.data .what { font-weight: 600; }
+  table.data .what small { display: block; font-weight: 400; color: var(--muted); }
+  table.data td small.rev { display: block; font-size: 11.5px; color: var(--muted); font-family: var(--font); }
+  table.data td .tag { font-size: 13px; }
+  .flag { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .flag.is-inline { color: var(--muted); font-weight: 500; }
+
+  /* Regional roundup */
+  .region { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .region:last-child { border-bottom: none; }
+  .region .rname { font-weight: 600; }
+  .region ul { margin: 0; padding-left: 18px; }
+  .region li + li { margin-top: 4px; }
+
+  /* Big picture */
+  .bigpicture { margin-top: 12px; padding-left: 16px; border-left: 2px solid var(--estimate); }
+  .bigpicture .label { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--estimate); font-weight: 700; }
+  .bigpicture p { margin: 4px 0 0; font-size: 17.5px; line-height: 1.55; }
+  .shifts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 13.5px; }
+  .shifts .tag { color: var(--text); }
+
+  /* Outlook */
+  .day h3 { margin: 22px 0 2px; font-size: 13px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  ul.events { list-style: none; margin: 0; padding: 0; }
+  ul.events li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  ul.events li:last-child { border-bottom: none; }
+  ul.events .time { font: 600 14px/1.55 var(--mono); color: var(--muted); }
+  ul.events .time.is-session { font: 600 12.5px/1.4 var(--font); padding-top: 2px; }
+  ul.events .ev { font-weight: 600; }
+  ul.events .cons { font-size: 13.5px; color: var(--muted); }
+  ul.events .why { font-size: 14.5px; margin-top: 2px; }
+  ul.events li.is-key .time { color: var(--high); }
+  ul.events li.is-key .ev::after {
+    content: "Ключевое"; margin-left: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--high); vertical-align: 1px;
+  }
+
+  /* Checker problems left after three fix attempts */
+  .check-errors { margin: 40px 0; padding: 16px 18px; background: var(--tint); border-left: 3px solid var(--neg); border-radius: 6px; }
+  .check-errors h2 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--neg); }
+  .check-errors p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+  .check-errors ul { margin: 8px 0 0; padding-left: 18px; font: 12.5px/1.5 var(--mono); color: var(--muted); }
+  .check-errors li { overflow-wrap: anywhere; }
+
+  footer { margin-top: 40px; margin-bottom: 48px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+  footer p { margin: 4px 0; }
+
+  /* Hanging section numbers need room left of the column; pull them in on narrower screens */
+  @media (max-width: 860px) {
+    section > h2 { margin-left: 0; }
+  }
+  @media (max-width: 600px) {
+    body { font-size: 15.5px; }
+    .wrap { padding: 0 16px; }
+    .masthead { padding-top: 28px; }
+    .masthead h1 { font-size: 26px; }
+    .lede { font-size: 17.5px; }
+    .region { grid-template-columns: 1fr; gap: 4px; }
+    .card dl { grid-template-columns: 1fr; gap: 0; }
+    .card dd { margin-bottom: 6px; }
+    .markets { grid-template-columns: repeat(2, 1fr); }
+    ul.events li { grid-template-columns: 64px 1fr; }
+  }
+  @media print {
+    nav.toc { display: none; }
+    body { background: #fff; }
+    .card, ul.top > li, .tile, .region, ul.events li { break-inside: avoid; }
+  }
+</style>
+</head>
+
+<body>
+
+<header class="masthead wrap">
+  <div class="kicker">Макро и рынки · утренний дайджест</div>
+  <h1>Воскресенье, 6 декабря 2026</h1>
+  <div class="meta">
+    <span>Период: 05.12, 06:30 — 06.12, 06:13</span>
+    <span>Подготовлено 06.12, 06:13 по Берлину</span>
+  </div>
+  <p class="lede">Выходные прошли без новых данных; главный риск-фактор — заявление КСИР о взрывах пяти танкеров у Ормузского пролива в субботу вечером, пока без подтверждения. Впереди неделя повышений ставок: ФРС и Банк Канады в среду, CPI США в четверг, отчёт Broadcom — проверка ИИ-сектора после пятничной распродажи.</p>
+</header>
+
+<nav class="toc" aria-label="Разделы">
+  <div class="wrap">
+    <a href="#top-stories">Главное</a>
+    <a href="#markets">Рынки</a>
+    <a href="#data">Данные</a>
+    <a href="#policy">Макро и политика</a>
+    <a href="#companies">Компании</a>
+    <a href="#regions">Регионы</a>
+    <a href="#big-picture">Общая картина</a>
+    <a href="#outlook">Календарь</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="top-stories">
+    <h2><span class="n">01</span>Главное</h2>
+    <ul class="top">
+      <li class="is-high">
+        <div class="headline"><a href="#cb-hike-week">Неделя повышений ставок: ФРС и Банк Канады в среду, экономисты Bloomberg ждут от ФРС ещё двух шагов</a><span class="where">Центробанки</span></div>
+        <span class="tag is-high">высокое</span>
+      </li>
+      <li class="is-medium">
+        <div class="headline"><a href="#iran-five-tankers">КСИР заявил о взрывах пяти танкеров к востоку от Ормузского пролива — суда не названы, подтверждений нет</a><span class="where">Геополитика</span></div>
+        <span class="tag is-medium">среднее</span>
+      </li>
+      <li class="is-medium">
+        <div class="headline"><a href="#nvidia-12b25">Nvidia официально перенесла 10-Q и раскрыла существенные недостатки внутреннего контроля; новый срок — 9 декабря</a><span class="where">Полупроводники и ИИ-инфраструктура</span></div>
+        <span class="tag is-medium">среднее</span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="markets">
+    <h2><span class="n">02</span>Рынки</h2>
+    <div class="markets">
+      <div class="tile is-down">
+        <div class="name">US 10y</div>
+        <div class="value">5,02%</div>
+        <div class="chg">−5 б.п.</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">Bund 10y</div>
+        <div class="value">3,229%</div>
+        <div class="chg">−7 б.п.</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">Индекс доллара DXY</div>
+        <div class="value">104,86</div>
+        <div class="chg">−0,22%</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">Brent (фев.)</div>
+        <div class="value">91,63 $</div>
+        <div class="chg">−1,4%</div>
+        <div class="asof">расчёт 04.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">WTI (янв.)</div>
+        <div class="value">83,15 $</div>
+        <div class="chg">−1,4%</div>
+        <div class="asof">расчёт 04.12</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Золото (Comex, фев.)</div>
+        <div class="value">3 809,67 $</div>
+        <div class="chg">+1,03%</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">S&amp;P 500</div>
+        <div class="value">7 297,07</div>
+        <div class="chg">−1,47%</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">Nasdaq Composite</div>
+        <div class="value">24 186,78</div>
+        <div class="chg">−2,37%</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">Dow Jones</div>
+        <div class="value">50 760,79</div>
+        <div class="chg">−0,77%</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">Russell 2000</div>
+        <div class="value">2 772,91</div>
+        <div class="chg">−0,21%</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+      <div class="tile is-flat">
+        <div class="name">STOXX 600</div>
+        <div class="value">656,50</div>
+        <div class="chg">±0,00%</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">DAX</div>
+        <div class="value">25 907,69</div>
+        <div class="chg">+0,37%</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">FTSE 100</div>
+        <div class="value">10 976,25</div>
+        <div class="chg">+0,46%</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">CAC 40</div>
+        <div class="value">8 347,41</div>
+        <div class="chg">−0,22%</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">Nikkei 225</div>
+        <div class="value">59 944,73</div>
+        <div class="chg">−2,70%</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">Hang Seng</div>
+        <div class="value">22 272,52</div>
+        <div class="chg">−1,17%</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">CSI 300</div>
+        <div class="value">4 005,79</div>
+        <div class="chg">−1,33%</div>
+        <div class="asof">закр. 04.12</div>
+      </div>
+    </div>
+    <p class="note">Источники: <a href="https://globicus.com/daily-markets-2026-12-04/" target="_blank" rel="noopener">Globicus</a> (US 10y), <a href="https://www.nasdaq.com/articles/stocks-end-sharply-lower-tech-worries-and-weak-us-payrolls" target="_blank" rel="noopener">Nasdaq/Barchart</a> (Bund), <a href="https://www.kucoin.com/news/insight/SPX/6b135e16e73ff40007f2fe79" target="_blank" rel="noopener">KuCoin News</a> (DXY, Russell 2000), <a href="https://newsquawk.com/headlines/crude-wrap-wti-f7-settles-usd-121-lower-at-8315bbl" target="_blank" rel="noopener">Newsquawk</a> (нефть), <a href="https://finance.biggo.com/news/8c57aa10-db2a-4d5f-bd50-95bfb27c41b7" target="_blank" rel="noopener">BigGo Finance</a> (золото), <a href="https://portfolio-terminal.com/markets/stock-market-close/december-4-2026" target="_blank" rel="noopener">Portfolio Terminal</a> (индексы США), <a href="https://www.brecorder.com/news/40452178/european-stocks-log-second-straight-weekly-gain-on-ai-rotation" target="_blank" rel="noopener">Business Recorder/Reuters</a> (Европа), <a href="https://jen.jiji.com/business/markets/2026120404215/" target="_blank" rel="noopener">Jiji Press</a> (Nikkei), <a href="https://www.bbntimes.com/financial/hong-kong-stock-exchange-hang-seng-drops-1-17-to-22-272-52-as-optical-and-ai-stocks-lead-a-fourth-straight-loss" target="_blank" rel="noopener">BBN Times</a> (Hang Seng), <a href="https://thelibraryestate.com/china-shanghai-markets-closing-report-ai-sell-off-drags-shanghai-lower-dec-4-2026/" target="_blank" rel="noopener">The Library</a> (CSI 300). Биржи в выходные закрыты, показаны пятничные закрытия. Brent: 91,63 $ — расчёт 04.12; приведённые во вчерашнем выпуске 92,94 $ — расчёт 03.12. Котировка EUR/USD на закрытие пятницы не найдена.</p>
+  </section>
+
+  <section id="data">
+    <h2><span class="n">03</span>Вышедшие данные</h2>
+    <p class="empty">За выходные значимая статистика не публиковалась; ближайшие релизы — торговля Китая во вторник и CPI США в четверг.</p>
+  </section>
+
+  <section id="policy">
+    <h2><span class="n">04</span>Макро и политика</h2>
+
+    <h3 class="subhead">Центробанки</h3>
+    <article class="card is-high" id="cb-hike-week">
+      <h4><a href="https://bloomberg.com/news/articles/2026-12-05/fed-bank-of-canada-to-kick-off-year-end-round-of-rate-hikes" target="_blank" rel="noopener">ФРС и Банк Канады открывают предновогоднюю серию повышений ставок; экономисты ждут от ФРС ещё двух шагов</a></h4>
+      <div class="tags">
+        <span class="tag is-high">Влияние: высокое</span>
+        <span class="tag is-negative">Негатив: заёмщики, облигации, акции роста</span>
+        <span class="tag">Масштаб: <b>Глобально</b></span>
+        <span class="tag">Сюрприз: <b>нет, повышения в цене</b></span>
+        <span class="tag is-confirmed">Подтверждено</span>
+      </div>
+      <p class="facts">Bloomberg (05.12): ФРС 9 декабря, по общему мнению, повысит ставку на 25 б.п.; в тот же день ожидается повышение Банка Канады. Опрос экономистов Bloomberg (опубликован 04.12): почти все ждут повышения до 4,00–4,25% на заседании 8–9 декабря, большинство — ещё двух повышений в ближайшие месяцы. По Банку Канады консенсус — +25 б.п. до 2,75%, рынок оценивал вероятность около 94%. По Банку Англии Morgan Stanley, Bloomberg Economics, Pantheon и BNP Paribas прогнозируют повышение до 4,25% 17 декабря (Bloomberg, 04.12). Банк Японии, по данным Reuters, после речи Уэды 30.11 может поднять ставку с 1,25% до 1,5% 17–18 декабря.</p>
+      <div class="estimate">
+        <span class="label">Оценка · последствия</span>
+        <p>Синхронное ужесточение ведущих ЦБ при признаках охлаждения в США (payrolls −6 тыс.) повышает стоимость заимствований для компаний и ипотеки и давит на оценки акций роста, уже ослабленные сомнениями в ИИ. Сам шаг ФРС в цене; рынок будет двигать «точечный график» на 2027 год и тон Уорша: подтверждение двух дополнительных повышений поддержит доллар и надавит на короткие UST, мягкий сигнал — наоборот. Для EM и сырьевых валют это сохраняет давление, если только местные ЦБ не идут впереди ФРС, как Индия и Канада.</p>
+      </div>
+      <div class="src">Источник: <a href="https://bloomberg.com/news/articles/2026-12-05/fed-bank-of-canada-to-kick-off-year-end-round-of-rate-hikes" target="_blank" rel="noopener">Bloomberg</a>, <a href="https://www.bloomberg.com/news/articles/2026-12-04/economists-see-fed-hiking-twice-more-over-coming-months-survey" target="_blank" rel="noopener">Bloomberg (опрос)</a>, <a href="https://www.bloomberg.com/news/articles/2026-12-04/a-pre-christmas-boe-rate-hike-comes-into-focus-for-economists" target="_blank" rel="noopener">Bloomberg (Банк Англии)</a>, <a href="https://www.scotiabank.com/ca/en/about/economics/economics-publications/post.other-publications.global-week-ahead.december-4--2026.html" target="_blank" rel="noopener">Scotiabank</a>, <a href="https://finance.yahoo.com/economy/policy/articles/boj-appropriate-rate-decision-including-012609942.html" target="_blank" rel="noopener">Reuters via Yahoo Finance</a></div>
+    </article>
+
+    <h3 class="subhead">Геополитика</h3>
+    <article class="card is-medium" id="iran-five-tankers">
+      <h4><a href="https://www.timesofisrael.com/liveblog_entry/iran-claims-5-oil-tankers-have-exploded-trying-to-transit-strait-of-hormuz/" target="_blank" rel="noopener">КСИР: пять «нарушивших правила» танкеров взорвались к востоку от Ормузского пролива</a></h4>
+      <div class="tags">
+        <span class="tag is-medium">Влияние: среднее</span>
+        <span class="tag is-mixed">Смешанно: + нефтедобытчики вне Залива, − импортёры нефти и судоходство</span>
+        <span class="tag">Масштаб: <b>Глобально</b></span>
+        <span class="tag">Сюрприз: <b>частично, третье подобное заявление за неделю</b></span>
+        <span class="tag is-reported">По данным СМИ</span>
+      </div>
+      <p class="facts">05.12 ВМС КСИР заявили, что вечером пять танкеров, перегружавших нефть на супертанкеры «несанкционированным маршрутом», получили взрывы и загорелись к востоку от пролива. Суда и причина взрывов не названы, независимого подтверждения нет (не подтверждено). Это следует за заявлениями КСИР о подрывах танкеров на минах 01.12 и 03–04.12; американский чиновник ранее назвал заявления вторника ложными (по данным СМИ). CENTCOM утверждает, что международные судоходные полосы свободны от мин; 29.11 командование сообщило об уничтожении иранского безэкипажного катера, пытавшегося ставить мины. Brent в пятницу, до заявления, подешевел на 1,31 $ до 91,63 $/барр.</p>
+      <div class="estimate">
+        <span class="label">Оценка · последствия</span>
+        <p>Пока ни одно судно не идентифицировано, рынок, вероятно, снова воспримет заявление как давление на перевозчиков, а не как реальный перебой — в пятницу нефть падала на фоне схожих новостей. Однако серия заявлений поддерживает ставки фрахта и страховые премии для маршрутов через Залив; подтверждение хотя бы части инцидентов вернёт премию за риск в Brent к открытию торгов и усилит инфляционное давление на импортёров (Европа, Индия, Япония) накануне решений ЦБ.</p>
+      </div>
+      <div class="src">Источник: <a href="https://www.timesofisrael.com/liveblog_entry/iran-claims-5-oil-tankers-have-exploded-trying-to-transit-strait-of-hormuz/" target="_blank" rel="noopener">Times of Israel</a>, <a href="https://www.business-standard.com/amp/world-news/iran-claims-five-oil-tankers-exploded-while-transiting-the-strait-of-hormuz-126120600024_1.html" target="_blank" rel="noopener">Business Standard</a>, <a href="https://www.stripes.com/theaters/middle_east/2026-11-29/us-destroys-iranian-drone-laying-mines-hormuz-23617665.html" target="_blank" rel="noopener">Stars and Stripes</a>, <a href="https://newsquawk.com/headlines/crude-wrap-wti-f7-settles-usd-121-lower-at-8315bbl" target="_blank" rel="noopener">Newsquawk</a></div>
+    </article>
+  </section>
+
+  <section id="companies">
+    <h2><span class="n">05</span>Компании по секторам</h2>
+    <h3 class="subhead">Полупроводники и ИИ-инфраструктура</h3>
+    <article class="card is-medium" id="nvidia-12b25">
+      <h4><a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm" target="_blank" rel="noopener">Nvidia: уведомление о переносе 10-Q и существенные недостатки внутреннего контроля</a></h4>
+      <div class="tags">
+        <span class="tag is-medium">Влияние: среднее</span>
+        <span class="tag is-negative">Негатив: акционеры Nvidia, индексы с большим весом мегакапов</span>
+        <span class="tag">Масштаб: <b>Сектор</b></span>
+        <span class="tag">Сюрприз: <b>частично, задержку ожидали после сообщения Semafor</b></span>
+        <span class="tag is-against-trend">Против тренда сектора</span>
+        <span class="tag is-confirmed">Подтверждено</span>
+      </div>
+      <p class="facts">(подано 04.12) Nvidia подала в SEC форму 12b-25: компании нужно больше времени на 10-Q за III квартал 2027 ф. г. (квартал до 25.10.2026), так как она переоценивает поставки контролируемой продукции через Тайвань на соответствие экспортным правилам США и пересматривает раскрытие после слушаний в Конгрессе. Отсрочка действует до 9 декабря. По данным TechCrunch, в документе раскрыты существенные недостатки внутреннего контроля над финансовой отчётностью, а причиной назван «tone at the top» высшего руководства; совет директоров с 08.11 ведёт независимое расследование. CNBC: это первый пропуск квартального срока с сентября 2006 года. Акции 04.12 упали на 7,81%.</p>
+      <div class="estimate">
+        <span class="label">Оценка · сигнал для сектора</span>
+        <p>Риск выходит за рамки одной компании: вопросы экспортного контроля по Тайваню могут коснуться дистрибьюторов и облачных клиентов, а признание слабого контроля у крупнейшей бумаги индекса повышает премию за риск во всём ИИ-комплексе. Это идёт против тренда года, где сектор торговался с премией за рост капекса. Ключевая дата — 9 декабря: подача 10-Q без новых сюрпризов снимет часть давления в день отчёта Broadcom и решения ФРС.</p>
+      </div>
+      <div class="src">Источник: <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm" target="_blank" rel="noopener">SEC (форма 12b-25)</a>, <a href="https://techcrunch.com/2026/12/04/in-new-sec-filing-nvidia-faults-its-own-bosses-as-huang-probe-continues/" target="_blank" rel="noopener">TechCrunch</a>, <a href="https://www.cnbc.com/2026/12/04/nvidia-says-quarterly-earnings-filing-will-be-delayed.html" target="_blank" rel="noopener">CNBC</a></div>
+    </article>
+  </section>
+
+  <section id="regions">
+    <h2><span class="n">06</span>По регионам</h2>
+    <p class="empty">За выходные значимых региональных новостей помимо описанных выше не было.</p>
+  </section>
+
+  <section id="big-picture">
+    <h2><span class="n">07</span>Общая картина</h2>
+    <div class="bigpicture">
+      <div class="label">Интерпретация, не факты</div>
+      <p>Выходные не изменили картину пятницы: рост в США замедляется, ИИ-капекс под вопросом, но центробанки продолжают ужесточение, потому что инфляция около 3,7% и энергетический шок из Залива не уходят. Неделя проверит, готова ли ФРС признать слабость рынка труда в прогнозах на 2027 год: CPI на следующий день после решения может либо подтвердить более пологую траекторию, либо вернуть разговор о более высоком пике. Ормуз остаётся двусторонним риском для нефти, а дедлайн финансирования правительства США 11 декабря добавляет фискальную неопределённость в конце недели.</p>
+      <div class="shifts">
+        <span class="tag shift is-down">Рост: риски вниз</span>
+        <span class="tag shift is-flat">Инфляция: без изменений</span>
+        <span class="tag shift is-up">Ставки: повышения продолжаются</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="outlook">
+    <h2><span class="n">08</span>Календарь</h2>
+
+    <div class="day">
+      <h3>Сегодня · Вс 06.12</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time is-session">выходные</div>
+          <div>
+            <div class="ev">Ближний Восток · Ормузский пролив</div>
+            <div class="cons">Ожидание: в фокусе идентификация судов и реакция CENTCOM на заявление КСИР</div>
+            <div class="why">Подтверждённые инциденты вернут премию за риск в нефть и фрахт к открытию торгов в понедельник.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <h3>Пн 07.12</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time">19:00</div>
+          <div>
+            <div class="ev">US · Аукцион 3-летних нот, 58 млрд $</div>
+            <div class="cons">Ожидание: в фокусе спрос при доходности 10-летних около 5%</div>
+            <div class="why">Первый из аукционов недели перед ФРС; слабый спрос поднимет короткий конец кривой.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <h3>Вт 08.12</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time">04:00</div>
+          <div>
+            <div class="ev">CN · Внешняя торговля, ноябрь</div>
+            <div class="cons">Консенсус: <span class="num">сальдо 125,0 млрд $</span> · пред.: <span class="num">экспорт +35,2% г/г (окт.)</span></div>
+            <div class="why">Индикатор мирового спроса на чипы и ИИ-оборудование и торговых трений с США перед истечением перемирия 10 января.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">04:30</div>
+          <div>
+            <div class="ev">AU · Решение RBA по ставке</div>
+            <div class="cons">Ожидание: пауза (ABN AMRO, Scotiabank)</div>
+            <div class="why">Сигнал, достигнут ли пик цикла в Австралии; влияет на AUD и доходности региона.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">14:30</div>
+          <div>
+            <div class="ev">US · Торговый баланс, октябрь</div>
+            <div class="cons">Ожидание: в фокусе влияние новых тарифов на импорт</div>
+            <div class="why">Вклад чистого экспорта в ВВП IV квартала.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">19:00</div>
+          <div>
+            <div class="ev">US · Аукцион 10-летних нот, 39 млрд $</div>
+            <div class="cons">Ожидание: в фокусе спрос иностранных инвесторов</div>
+            <div class="why">Проверка спроса на длинные UST накануне решения ФРС.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <h3>Ср 09.12</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time">02:00</div>
+          <div>
+            <div class="ev">NZ · Решение RBNZ по ставке</div>
+            <div class="cons">Ожидание: +25 б.п. (ABN AMRO), новая траектория ставки</div>
+            <div class="why">Ещё один ЦБ в цикле ужесточения; задаёт тон для валют сырьевого блока.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time is-session">ночью</div>
+          <div>
+            <div class="ev">CN · CPI и PPI, ноябрь</div>
+            <div class="cons">Ожидание: CPI 0,6% г/г (ING)</div>
+            <div class="why">Слабая инфляция в Китае экспортирует дефляцию в товары и сдерживает мировые цены.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">15:45</div>
+          <div>
+            <div class="ev">CA · Решение Банка Канады</div>
+            <div class="cons">Ожидание: +25 б.п. до 2,75%, вероятность ~94%</div>
+            <div class="why">Повышение в цене; важен сигнал о паузе в 2027 году.</div>
+          </div>
+        </li>
+        <li class="is-key">
+          <div class="time">20:00</div>
+          <div>
+            <div class="ev">US · Решение ФРС, прогнозы и пресс-конференция Уорша в 20:30</div>
+            <div class="cons">Ожидание: +25 б.п. до 4,00–4,25% (опрос Bloomberg)</div>
+            <div class="why">Главное событие недели: «точечный график» покажет, сколько ещё повышений ФРС закладывает на 2027 год после слабых payrolls.</div>
+          </div>
+        </li>
+        <li class="is-key">
+          <div class="time is-session">после закр.</div>
+          <div>
+            <div class="ev">US · Отчёт Broadcom</div>
+            <div class="cons">Ожидание: выручка около 34,8 млрд $ (прогноз компании, +93% г/г)</div>
+            <div class="why">Первый крупный отчёт ИИ-поставщика после новости о недоборе выручки OpenAI; задаст тон всему сектору чипов.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time is-session">после закр.</div>
+          <div>
+            <div class="ev">US · Отчёт Adobe</div>
+            <div class="cons">Ожидание: в фокусе монетизация ИИ-функций в ПО</div>
+            <div class="why">Проверка тезиса о ротации из «железа» в софт.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time is-session">в течение дня</div>
+          <div>
+            <div class="ev">US · Nvidia: истекает отсрочка по 10-Q</div>
+            <div class="cons">Ожидание: в фокусе подача отчёта и детали расследования</div>
+            <div class="why">Новая задержка или пересмотр отчётности усилит давление на мегакапы.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <h3>Чт 10.12</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time">09:30</div>
+          <div>
+            <div class="ev">CH · Решение SNB</div>
+            <div class="cons">Ожидание: без изменений на 0% (ING, Nomura); рынок — 10–20% за повышение</div>
+            <div class="why">Инфляция в Швейцарии 1,4% — ниже, чем у соседей; важна риторика о франке.</div>
+          </div>
+        </li>
+        <li class="is-key">
+          <div class="time">14:30</div>
+          <div>
+            <div class="ev">US · Индекс потребительских цен (CPI), ноябрь</div>
+            <div class="cons">Консенсус: <span class="num">−0,1% м/м; 3,7% г/г; базовый 2,9% г/г</span> · пред.: <span class="num">+0,4% м/м</span></div>
+            <div class="why">Выходит на следующий день после ФРС; горячий базовый CPI вернёт ставки на более высокий пик.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time is-session">после закр.</div>
+          <div>
+            <div class="ev">US · Отчёт Costco</div>
+            <div class="cons">Ожидание: в фокусе сопоставимые продажи и маржа на фоне тарифов</div>
+            <div class="why">Индикатор потребительского спроса в США в праздничный сезон.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="day">
+      <h3>Пт 11.12</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time">08:00</div>
+          <div>
+            <div class="ev">UK · ВВП, октябрь (месячная оценка)</div>
+            <div class="cons">Ожидание: первые данные за IV квартал; пред.: +0,1% м/м (сентябрь)</div>
+            <div class="why">Перед вероятным повышением ставки Банком Англии 17 декабря; слабый ВВП усилит спор о его необходимости.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time is-session">в течение дня</div>
+          <div>
+            <div class="ev">US · Истекает временное финансирование правительства</div>
+            <div class="cons">Ожидание: без нового закона шатдаун начнётся 12.12 в 06:01 по Берлину; спор — оборонные и военные расходы</div>
+            <div class="why">Шатдаун задержит выход статистики и добавит фискальный риск в премию за срок UST.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <p class="note">Источники календаря: <a href="https://www.cnbc.com/2026/12/04/stock-market-next-week-outlook-for-dec-7-11-2026.html" target="_blank" rel="noopener">CNBC</a>, <a href="https://www.regardsofwallstreet.com/news/stock-market-week-ahead-december-7-2026" target="_blank" rel="noopener">Regards of Wall Street</a>, <a href="https://investrade.com/weekly-event-calendar-12-07-2026-12-11-2026/" target="_blank" rel="noopener">Investrade</a>, <a href="https://tradingeconomics.com/china/balance-of-trade" target="_blank" rel="noopener">Trading Economics (Китай)</a>, <a href="https://tradingeconomics.com/united-states/core-inflation-rate" target="_blank" rel="noopener">Trading Economics (CPI)</a>, <a href="https://www.abnamro.com/research/en/our-research/fx-weekly-all-eyes-on-central-banks-into-year-end" target="_blank" rel="noopener">ABN AMRO</a>, <a href="https://www.scotiabank.com/ca/en/about/economics/economics-publications/post.other-publications.global-week-ahead.december-4--2026.html" target="_blank" rel="noopener">Scotiabank</a>, <a href="https://menafn.com/1112064282/Asia-Week-Ahead-RBA-Rate-Decision-Key-China-Taiwan-Japan-Data" target="_blank" rel="noopener">ING via MENAFN</a>, <a href="https://think.ing.com/articles/swiss-national-bank-preview-inflation-offers-no-case-for-a-rate-hike" target="_blank" rel="noopener">ING (SNB)</a>, <a href="https://www.ons.gov.uk/releases/gdpmonthlyestimateukoctober2026" target="_blank" rel="noopener">ONS</a>, <a href="https://governmentshutdowntracker.com/funding-deadline/" target="_blank" rel="noopener">Government Shutdown Tracker</a>, <a href="https://techcrunch.com/2026/12/04/in-new-sec-filing-nvidia-faults-its-own-bosses-as-huang-probe-continues/" target="_blank" rel="noopener">TechCrunch</a>.</p>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <p>Метки «Оценка» и «Интерпретация» — аналитическое мнение, отделённое от фактов. «По данным СМИ» и «Слухи» — не подтверждено первоисточником.</p>
+  <p>Время везде берлинское.</p>
+</footer>
+
+</body>
+</html>
