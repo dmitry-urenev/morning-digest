@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Дайджест · 26.12</title>
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --text: #1d1d1b;
+    --muted: #6b6963;
+    --faint: #9a978f;
+    --rule: #e6e3dc;
+    --tint: #f2f0ea;
+    --accent: #2f5bd3;
+    --pos: #16794a;
+    --neg: #b42323;
+    --mix: #9a6100;
+    --high: #c62828;
+    --med: #c98a00;
+    --low: #9aa1ab;
+    --estimate: #6b5fd0;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1d1f20;
+      --text: #e8e6e1;
+      --muted: #a09e98;
+      --faint: #74726d;
+      --rule: #2b2d30;
+      --tint: #1d1f21;
+      --accent: #8aa6ff;
+      --pos: #4cc58a;
+      --neg: #f07070;
+      --mix: #e3b04b;
+      --high: #f06262;
+      --med: #e3b04b;
+      --low: #6f7680;
+      --estimate: #a89ff2;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 56px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 var(--font);
+    -webkit-text-size-adjust: 100%;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* Masthead */
+  .masthead { padding-top: 40px; padding-bottom: 8px; }
+  .masthead .kicker { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .masthead h1 { margin: 4px 0 6px; font-size: 32px; line-height: 1.2; letter-spacing: -.01em; }
+  .masthead .meta { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 2px; color: var(--muted); font-size: 14px; }
+  .lede { margin: 18px 0 0; font-size: 19px; line-height: 1.5; }
+
+  /* Section nav */
+  nav.toc {
+    position: sticky; top: 0; z-index: 5;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  nav.toc .wrap { display: flex; gap: 18px; overflow-x: auto; padding-top: 12px; padding-bottom: 12px; scrollbar-width: none; }
+  nav.toc .wrap::-webkit-scrollbar { display: none; }
+  nav.toc a { flex: none; font-size: 13.5px; color: var(--muted); }
+  nav.toc a:hover { color: var(--text); text-decoration: none; }
+
+  /* Sections */
+  section { padding: 36px 0 4px; }
+  section > h2 {
+    display: flex; align-items: baseline; gap: 10px;
+    margin: 0 0 6px -46px; font-size: 28px; font-weight: 400; color: var(--muted);
+  }
+  section > h2 .n { color: var(--rule); font-family: var(--mono); font-weight: 400; }
+  h3.subhead { margin: 22px 0 0; font-size: 18px; text-transform: uppercase; font-weight: 400; color: var(--muted); }
+  .empty { color: var(--muted); font-style: italic; margin: 8px 0 0; }
+  .note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+
+  /* Story items: separated by whitespace and a hairline, no boxes */
+  .card { padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  .card:last-child { border-bottom: none; }
+  .card h4 { margin: 0 0 6px; font-size: 18px; line-height: 1.35; }
+  .card h4 a { color: var(--text); }
+  .card h4 a:hover { color: var(--accent); }
+  .card p { margin: 8px 0 0; }
+  .card .src { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .card .src a { word-break: break-word; }
+
+  /* Chips are plain inline labels; colour carries the value */
+  .tags { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; line-height: 18px; color: var(--muted); margin-bottom: 18px; }
+  .tag { color: var(--muted); }
+  .tag.is-high, .tag.is-medium, .tag.is-low, .tag.is-confirmed, .tag.is-reported, .tag.is-rumor { white-space: nowrap; }
+  .tag b { font-weight: 500; color: var(--text); }
+  .tag.is-high, .tag.is-medium, .tag.is-low { font-weight: 600; color: var(--text); }
+  .tag.is-high::before, .tag.is-medium::before, .tag.is-low::before {
+    content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px;
+  }
+  .tag.is-high::before { background: var(--high); }
+  .tag.is-medium::before { background: var(--med); }
+  .tag.is-low::before { background: var(--low); }
+  .tag.is-positive { color: var(--pos); }
+  .tag.is-negative { color: var(--neg); }
+  .tag.is-mixed { color: var(--mix); }
+  .tag.is-reported { color: var(--mix); font-style: italic; }
+  .tag.is-rumor { color: var(--neg); font-style: italic; }
+  .tag.is-against-trend { color: var(--mix); }
+  .tag.shift.is-up::before { content: "▲ "; font-size: 10px; }
+  .tag.shift.is-down::before { content: "▼ "; font-size: 10px; }
+  .tag.shift.is-flat::before { content: "● "; font-size: 8px; vertical-align: 1px; }
+
+  .estimate { margin: 16px 0; }
+  .estimate .label {
+    display: block; font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--estimate); font-weight: 700;
+  }
+  .estimate p { margin: 2px 0 0; }
+
+  /* Top stories: linked contents list */
+  ul.top { list-style: none; margin: 0; padding: 0; }
+  ul.top > li {
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--rule);
+  }
+  ul.top > li:last-child { border-bottom: none; }
+  ul.top > li::before {
+    content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--low);
+    transform: translateY(-2px);
+  }
+  ul.top > li.is-high::before { background: var(--high); }
+  ul.top > li.is-medium::before { background: var(--med); }
+  ul.top .headline { flex: 1; font-weight: 600; font-size: 16.5px; line-height: 1.4; }
+  ul.top .headline a { color: var(--text); }
+  ul.top .headline a:hover { color: var(--accent); }
+  ul.top .where { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+  ul.top .tag { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Jump target from the contents list */
+  .card:target, tr:target > td, li:target { animation: target-flash 2.4s ease-out; }
+  @keyframes target-flash {
+    from { background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
+  }
+
+  /* Today's focus */
+  .card.is-preview { margin-top: 14px; padding: 18px 20px; background: var(--tint); border-bottom: none; border-radius: 6px; }
+  .card .kicker {
+    display: block; font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin-bottom: 4px;
+  }
+  .card dl { display: grid; grid-template-columns: 120px 1fr; gap: 4px 14px; margin: 10px 0 0; }
+  .card dt { color: var(--muted); font-size: 14px; }
+  .card dd { margin: 0; }
+
+  /* Markets strip */
+  .markets {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 18px 20px; margin-top: 14px;
+  }
+  .tile .name { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .value { font: 600 20px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+  .tile .chg { font: 500 13px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+  .tile .asof { font-size: 11.5px; color: var(--faint); }
+  .tile.is-up .chg { color: var(--pos); }
+  .tile.is-up .chg::before { content: "▲ "; font-size: 10px; }
+  .tile.is-down .chg { color: var(--neg); }
+  .tile.is-down .chg::before { content: "▼ "; font-size: 10px; }
+  .tile.is-flat .chg { color: var(--muted); }
+  .tile.is-flat .chg::before { content: "● "; font-size: 8px; vertical-align: 2px; }
+
+  /* Data table */
+  .table-scroll { overflow-x: auto; margin-top: 8px; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 600px; }
+  table.data th, table.data td { padding: 10px 10px 10px 0; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.data tr:last-child td { border-bottom: none; }
+  table.data th { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  table.data td.r, table.data th.r { text-align: right; padding-right: 16px; }
+  table.data td.num { white-space: nowrap; }
+  table.data .actual { font-weight: 700; }
+  table.data .what { font-weight: 600; }
+  table.data .what small { display: block; font-weight: 400; color: var(--muted); }
+  table.data td small.rev { display: block; font-size: 11.5px; color: var(--muted); font-family: var(--font); }
+  table.data td .tag { font-size: 13px; }
+  .flag { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .flag.is-inline { color: var(--muted); font-weight: 500; }
+
+  /* Regional roundup */
+  .region { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .region:last-child { border-bottom: none; }
+  .region .rname { font-weight: 600; }
+  .region ul { margin: 0; padding-left: 18px; }
+  .region li + li { margin-top: 4px; }
+
+  /* Big picture */
+  .bigpicture { margin-top: 12px; padding-left: 16px; border-left: 2px solid var(--estimate); }
+  .bigpicture .label { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--estimate); font-weight: 700; }
+  .bigpicture p { margin: 4px 0 0; font-size: 17.5px; line-height: 1.55; }
+  .shifts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 13.5px; }
+  .shifts .tag { color: var(--text); }
+
+  /* Outlook */
+  .day h3 { margin: 22px 0 2px; font-size: 13px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  ul.events { list-style: none; margin: 0; padding: 0; }
+  ul.events li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  ul.events li:last-child { border-bottom: none; }
+  ul.events .time { font: 600 14px/1.55 var(--mono); color: var(--muted); }
+  ul.events .time.is-session { font: 600 12.5px/1.4 var(--font); padding-top: 2px; }
+  ul.events .ev { font-weight: 600; }
+  ul.events .cons { font-size: 13.5px; color: var(--muted); }
+  ul.events .why { font-size: 14.5px; margin-top: 2px; }
+  ul.events li.is-key .time { color: var(--high); }
+  ul.events li.is-key .ev::after {
+    content: "Ключевое"; margin-left: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--high); vertical-align: 1px;
+  }
+
+  /* Checker problems left after three fix attempts */
+  .check-errors { margin: 40px 0; padding: 16px 18px; background: var(--tint); border-left: 3px solid var(--neg); border-radius: 6px; }
+  .check-errors h2 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--neg); }
+  .check-errors p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+  .check-errors ul { margin: 8px 0 0; padding-left: 18px; font: 12.5px/1.5 var(--mono); color: var(--muted); }
+  .check-errors li { overflow-wrap: anywhere; }
+
+  footer { margin-top: 40px; margin-bottom: 48px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+  footer p { margin: 4px 0; }
+
+  /* Hanging section numbers need room left of the column; pull them in on narrower screens */
+  @media (max-width: 860px) {
+    section > h2 { margin-left: 0; }
+  }
+  @media (max-width: 600px) {
+    body { font-size: 15.5px; }
+    .wrap { padding: 0 16px; }
+    .masthead { padding-top: 28px; }
+    .masthead h1 { font-size: 26px; }
+    .lede { font-size: 17.5px; }
+    .region { grid-template-columns: 1fr; gap: 4px; }
+    .card dl { grid-template-columns: 1fr; gap: 0; }
+    .card dd { margin-bottom: 6px; }
+    .markets { grid-template-columns: repeat(2, 1fr); }
+    ul.events li { grid-template-columns: 64px 1fr; }
+  }
+  @media print {
+    nav.toc { display: none; }
+    body { background: #fff; }
+    .card, ul.top > li, .tile, .region, ul.events li { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead wrap">
+  <div class="kicker">Макро и рынки · утренний дайджест</div>
+  <h1>Суббота, 26 декабря 2026</h1>
+  <div class="meta">
+    <span>Период: 25.12, 06:30 — 26.12, 06:08</span>
+    <span>Подготовлено 06:08 по Берлину</span>
+  </div>
+  <p class="lede">Китай предупредил о «хаосе» в цепочках поставок, если Трамп подпишет закон об ИИ-чипах, а у берегов Саудовской Аравии подбит ещё один танкер. Биржи США и Европы были закрыты, поэтому обе новости рынки оценят только в понедельник.</p>
+</header>
+
+<nav class="toc" aria-label="Разделы">
+  <div class="wrap">
+    <a href="#top-stories">Главное</a>
+    <a href="#markets">Рынки</a>
+    <a href="#data">Данные</a>
+    <a href="#policy">Макро и политика</a>
+    <a href="#companies">Компании</a>
+    <a href="#regions">Регионы</a>
+    <a href="#big-picture">Общая картина</a>
+    <a href="#outlook">Календарь</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="top-stories">
+    <h2><span class="n">01</span>Главное</h2>
+    <ul class="top">
+      <li class="is-high">
+        <div class="headline"><a href="#china-chips">Пекин грозит ответом и предупреждает о «хаосе», если Трамп подпишет закон об ИИ-чипах</a><span class="where">Торговля и санкции</span></div>
+        <span class="tag is-high">высокое</span>
+      </li>
+      <li class="is-high">
+        <div class="headline"><a href="#gulf-tankers">Танкер подбит у берегов Саудовской Аравии, переговоров Ирана и США нет</a><span class="where">Энергетика и сырьё</span></div>
+        <span class="tag is-high">высокое</span>
+      </li>
+      <li class="is-medium">
+        <div class="headline"><a href="#japan-budget">Япония утвердила рекордный проект бюджета на 151,7 трлн иен</a><span class="where">Фискальная политика и долг</span></div>
+        <span class="tag is-medium">среднее</span>
+      </li>
+      <li class="is-medium">
+        <div class="headline"><a href="#china-banks">ICBC и Agricultural Bank of China, по данным СМИ, привлекли 260 млрд юаней</a><span class="where">Банки</span></div>
+        <span class="tag is-medium">среднее</span>
+      </li>
+      <li class="is-low">
+        <div class="headline"><a href="#jp-housing">Закладки жилья в Японии выросли на 4,9% при прогнозе 0,5%</a><span class="where">Данные · Япония</span></div>
+        <span class="tag is-low">низкое</span>
+      </li>
+      <li class="is-low">
+        <div class="headline"><a href="#nissan">Nissan подешевела на 2,4% после скачка на слухах об альянсе</a><span class="where">Автопром</span></div>
+        <span class="tag is-low">низкое</span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="markets">
+    <h2><span class="n">02</span>Рынки</h2>
+    <div class="markets">
+      <div class="tile is-flat">
+        <div class="name">US 10y</div>
+        <div class="value">5,03%</div>
+        <div class="chg">±0 б.п.</div>
+        <div class="asof">24.12</div>
+      </div>
+      <div class="tile is-flat">
+        <div class="name">Bund 10y</div>
+        <div class="value">3,26%</div>
+        <div class="chg">+0,5 б.п.</div>
+        <div class="asof">24.12</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">EUR/USD</div>
+        <div class="value">1,0695</div>
+        <div class="chg">+0,16%</div>
+        <div class="asof">24.12, курс ЕЦБ</div>
+      </div>
+      <div class="tile is-flat">
+        <div class="name">USD/JPY</div>
+        <div class="value">161,90</div>
+        <div class="chg">−0,04%</div>
+        <div class="asof">25.12, внутри дня</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Brent</div>
+        <div class="value">90,80 $</div>
+        <div class="chg">+0,17%</div>
+        <div class="asof">закр. 24.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">WTI</div>
+        <div class="value">80,93 $</div>
+        <div class="chg">−0,44%</div>
+        <div class="asof">закр. 24.12</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Золото</div>
+        <div class="value">3 637 $</div>
+        <div class="chg">+0,54%</div>
+        <div class="asof">24.12</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">S&amp;P 500</div>
+        <div class="value">7 430,93</div>
+        <div class="chg">+0,71%</div>
+        <div class="asof">закр. 24.12</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Nasdaq Composite</div>
+        <div class="value">25 187,15</div>
+        <div class="chg">+0,63%</div>
+        <div class="asof">закр. 24.12</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Dow Jones</div>
+        <div class="value">50 539,15</div>
+        <div class="chg">+0,86%</div>
+        <div class="asof">закр. 24.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">Индекс чипов SOX</div>
+        <div class="value">9 743,25</div>
+        <div class="chg">−0,90%</div>
+        <div class="asof">закр. 24.12</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Stoxx 600</div>
+        <div class="value">658,64</div>
+        <div class="chg">+0,24%</div>
+        <div class="asof">закр. 24.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">Nikkei 225</div>
+        <div class="value">60 245,04</div>
+        <div class="chg">−0,61%</div>
+        <div class="asof">закр. 25.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">Shanghai Composite</div>
+        <div class="value">3 557,74</div>
+        <div class="chg">−0,73%</div>
+        <div class="asof">закр. 25.12</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">Шэньчжэнь</div>
+        <div class="value">—</div>
+        <div class="chg">−1,6%</div>
+        <div class="asof">25.12</div>
+      </div>
+      <div class="tile is-up">
+        <div class="name">Индекс Мосбиржи</div>
+        <div class="value">2 204,91</div>
+        <div class="chg">+1,06%</div>
+        <div class="asof">25.12, осн. сессия</div>
+      </div>
+      <div class="tile is-down">
+        <div class="name">VIX</div>
+        <div class="value">14,82</div>
+        <div class="chg">−5,48%</div>
+        <div class="asof">закр. 24.12</div>
+      </div>
+    </div>
+    <p class="note">Источники: <a href="https://www.cnbc.com/2026/12/23/stock-market-today-live-updates.html" target="_blank" rel="noopener">CNBC</a> (UST, S&amp;P 500, Nasdaq, Dow), <a href="https://www.investing.com/rates-bonds/germany-10-year-bond-yield-historical-data" target="_blank" rel="noopener">Investing.com</a> (Bund), <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">ЕЦБ</a> (EUR/USD), <a href="https://www.marketalleys.com/post/marketalleys-closing-tape-2026-12-24" target="_blank" rel="noopener">MarketAlleys</a> (изменение EUR/USD), <a href="https://www.click2houston.com/business/2026/12/25/shares-fall-in-japan-and-china-after-us-stocks-finish-a-second-straight-winning-week/" target="_blank" rel="noopener">AP / Click2Houston</a> (Nikkei), <a href="https://www.the-messenger.com/news/world/article_b768c0fd-4290-591e-934a-f95b06565cd0.html" target="_blank" rel="noopener">AP / The Messenger</a> (USD/JPY), <a href="https://www.nationthailand.com/news/world/40075037" target="_blank" rel="noopener">The Nation</a> (нефть), <a href="https://www.riotimesonline.com/gold-silver-precious-metals-thursday-december-24-2026/" target="_blank" rel="noopener">Rio Times</a> (золото), <a href="https://ceoeconomy.com/article/nyse-market-close-2026-12-24" target="_blank" rel="noopener">CEO Economy</a> (SOX), <a href="https://www.pantheregroup.com/2026/12/24/european-shares-climb-in-thin-trading-on-christmas-eve/" target="_blank" rel="noopener">Panthere</a> (Stoxx 600), <a href="https://www.ad-hoc-news.de/boerse/news/marktberichte/shanghai-composite-closes-0-73-prozent-lower-as-chip-curbs-weigh/70701183" target="_blank" rel="noopener">Ad-hoc-news</a> (Шанхай), <a href="https://mlq.ai/news/shenzhen-falls-15-and-nikkei-06-as-china-and-japan-trade-on-christmas" target="_blank" rel="noopener">MLQ</a> (Шэньчжэнь), <a href="https://tass.com/economy/2241345" target="_blank" rel="noopener">ТАСС</a> (Мосбиржа), <a href="https://www.ad-hoc-news.de/boerse/news/marktberichte/vix-closes-5-48-prozent-lower-at-14-82-amid-holiday-trading/70700429" target="_blank" rel="noopener">Ad-hoc-news</a> (VIX). 25.12 биржи США и Европы не работали.</p>
+  </section>
+
+  <section id="data">
+    <h2><span class="n">03</span>Вышедшие данные</h2>
+    <div class="table-scroll">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Показатель</th>
+            <th class="r">Факт</th>
+            <th class="r">Консенсус</th>
+            <th class="r">Пред.</th>
+            <th>Сюрприз</th>
+            <th>Влияние</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="jp-housing">
+            <td class="what"><a href="https://www.lesprom.com/en/news/Japan_housing_starts_rise_4_9_in_November_first_gain_in_three_months_126089" target="_blank" rel="noopener">JP · Закладки новых домов, г/г</a><small>ноябрь · 25.12, 06:00</small></td>
+            <td class="r num actual">+4,9%</td>
+            <td class="r num">+0,5%</td>
+            <td class="r num">−10,0%</td>
+            <td><span class="flag is-above">▲ Выше</span></td>
+            <td><span class="tag is-low">низкое</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Это первый рост за три месяца, но ему помогла низкая база: в ноябре 2025 года закладки упали на 8,5% <a href="https://edgeconsultancykw.com/japan-housing-starts-november-2026/" target="_blank" rel="noopener">↗</a>. Консенсус — <a href="https://stocknow.ai/en/breaking-news/b1y74hou3fcpy8wvgb9mkp0z/japanese-housing-starts-nov-yy-4-9-vs-exp-0-5-prev-10" target="_blank" rel="noopener">StockNow</a>. Ночью 25.12, до начала периода, вышла и базовая инфляция в Токио: 3,1% при прогнозе 3,2% <a href="https://www.investing.com/news/economy-news/core-inflation-in-japans-capital-accelerates-cements-case-for-more-boj-hikes-5104047" target="_blank" rel="noopener">↗</a>.</p>
+  </section>
+
+  <section id="policy">
+    <h2><span class="n">04</span>Макро и политика</h2>
+
+    <h3 class="subhead">Торговля и санкции</h3>
+    <article class="card is-high" id="china-chips">
+      <h4><a href="https://www.axios.com/2026/12/25/china-us-chips-rare-earths" target="_blank" rel="noopener">Пекин предупредил о «хаосе» в цепочках поставок, если Трамп подпишет закон об ИИ-чипах</a></h4>
+      <div class="tags">
+        <span class="tag is-high">Влияние: высокое</span>
+        <span class="tag is-negative">Негатив: поставщики оборудования для чипов, покупатели редкоземельных металлов</span>
+        <span class="tag">Масштаб: <b>Глобально</b></span>
+        <span class="tag">Сюрприз: <b>частично: угроза звучала и раньше, но тон стал жёстче</b></span>
+        <span class="tag is-confirmed">Подтверждено</span>
+      </div>
+      <p class="facts">25.12 Минторг Китая заявил, что закон грозит серьёзными сбоями и «хаосом», а ответственность ляжет на США. Ведомство пообещало ответные меры, но не назвало их. К вечеру 25.12 Трамп закон не подписал, хотя накануне обещал это сделать. Если он ничего не предпримет, закон, по расчёту <a href="https://regulatingai.org/the-clock-the-truce-and-the-rare-earths-s-6088-now-becomes-law-by-default-on-january-1-unless-the-president-vetoes-it/" target="_blank" rel="noopener">Regulating AI</a>, вступит в силу 1 января. Документ минимум на 18 месяцев сохраняет запрет на поставки в Китай чипов Nvidia уровня Blackwell (<a href="https://www.aljazeera.com/news/2026/12/25/china-accuses-us-of-weaponising-trade-as-trump-to-sign-chip-export-bill" target="_blank" rel="noopener">Al Jazeera</a>). Источники Reuters говорят, что Пекин обсуждает ограничения на вывоз редкоземельных металлов вплоть до запрета (<a href="https://unbiasedheadlines.com/article/china-weighs-rare-earth-export-ban-in-response-to-us-chip-bill-two-sources-tell" target="_blank" rel="noopener">Unbiased Headlines</a>, по данным СМИ).</p>
+      <div class="estimate">
+        <span class="label">Оценка · последствия</span>
+        <p>Главный риск для рынков — не сам закон, а ответ на него. Ограничения на редкоземельные металлы затронули бы автопром, электронику и оборонную отрасль и подняли бы издержки. Торговое перемирие продлено до июля, но экспортный контроль в него не входит, поэтому обе стороны могут обострять спор, формально его не нарушая.</p>
+      </div>
+      <div class="src">Источник: <a href="https://www.axios.com/2026/12/25/china-us-chips-rare-earths" target="_blank" rel="noopener">Axios</a>, <a href="https://www.aljazeera.com/news/2026/12/25/china-accuses-us-of-weaponising-trade-as-trump-to-sign-chip-export-bill" target="_blank" rel="noopener">Al Jazeera</a>, <a href="https://www.upi.com/Top_News/World-News/2026/12/25/threatens-retaliation-Trump-signs-chip-export-bill/4261798231243" target="_blank" rel="noopener">UPI</a></div>
+    </article>
+
+    <h3 class="subhead">Энергетика и сырьё</h3>
+    <article class="card is-high" id="gulf-tankers">
+      <h4><a href="https://thecompanychronicle.com/story/tanker-struck-jubail-saudi-arabia-december-25-2026" target="_blank" rel="noopener">У берегов Саудовской Аравии подбит танкер, Иран не видит серьёзных переговоров с США</a></h4>
+      <div class="tags">
+        <span class="tag is-high">Влияние: высокое</span>
+        <span class="tag is-mixed">Смешанно: + нефтяные компании, − импортёры энергии, судоходство</span>
+        <span class="tag">Масштаб: <b>Глобально</b></span>
+        <span class="tag">Сюрприз: <b>частично: атаки продолжаются, но теперь у саудовского побережья</b></span>
+        <span class="tag is-confirmed">Подтверждено</span>
+      </div>
+      <p class="facts">25.12 неизвестный снаряд попал в танкер в 66 морских милях к северо-востоку от Джубайля. Пожар потушен, экипаж не пострадал, ответственность никто не взял. Глава МИД Ирана Аббас Аракчи сказал <a href="https://tass.com/world/2241437" target="_blank" rel="noopener">ТАСС</a>, что серьёзных переговоров о прекращении огня сейчас нет. В тот же день авиаудар пришёлся по судну с топливом в йеменском порту Рас-Иса. Хуситы сообщили о двух погибших и обвинили Саудовскую Аравию (не подтверждено; <a href="https://www.aljazeera.com/news/2026/12/25/air-attack-kills-two-at-yemen-fuel-port" target="_blank" rel="noopener">Al Jazeera</a>). Нефть 25.12 не торговалась. 24.12 Brent закрылась на 90,80 $ (<a href="https://www.nationthailand.com/news/world/40075037" target="_blank" rel="noopener">The Nation</a>).</p>
+      <div class="estimate">
+        <span class="label">Оценка · последствия</span>
+        <p>Рынок ещё не оценил эти события, поэтому в ночь на понедельник возможен разрыв цен вверх. Важнее всего, начнут ли атаки мешать саудовскому экспорту: это затронуло бы уже не только Ормузский пролив. Дорогая нефть замедляет снижение инфляции и сужает центробанкам пространство для паузы.</p>
+      </div>
+      <div class="src">Источник: <a href="https://thecompanychronicle.com/story/tanker-struck-jubail-saudi-arabia-december-25-2026" target="_blank" rel="noopener">The Company Chronicle</a>, <a href="https://abcnews.com/International/live-updates/iran-live-updates-bulk-carrier-hit-projectile-strait/?id=139085063" target="_blank" rel="noopener">ABC News</a>, <a href="https://tass.com/world/2241437" target="_blank" rel="noopener">ТАСС</a>, <a href="https://www.aljazeera.com/news/2026/12/25/air-attack-kills-two-at-yemen-fuel-port" target="_blank" rel="noopener">Al Jazeera</a></div>
+    </article>
+
+    <h3 class="subhead">Фискальная политика и долг</h3>
+    <article class="card is-medium" id="japan-budget">
+      <h4><a href="https://www.bloomberg.com/news/articles/2026-12-25/japan-s-cabinet-approves-record-937-billion-budget-for-fy2027" target="_blank" rel="noopener">Япония утвердила рекордный проект бюджета: 151,7 трлн иен, на 24% больше прошлого</a></h4>
+      <div class="tags">
+        <span class="tag is-medium">Влияние: среднее</span>
+        <span class="tag is-mixed">Смешанно: + оборонные компании, получатели госрасходов, − держатели JGB</span>
+        <span class="tag">Масштаб: <b>Страна</b></span>
+        <span class="tag">Сюрприз: <b>нет, цифры были известны заранее</b></span>
+        <span class="tag is-confirmed">Подтверждено</span>
+      </div>
+      <p class="facts">Кабинет одобрил проект на 2027 финансовый год 25.12. Расходы сравниваются с первоначальным планом текущего года, и в абсолютных цифрах это самый большой прирост в истории (<a href="https://english.news.cn/20261225/9653c6a11d3645859858ad22a7d8486a/c.html" target="_blank" rel="noopener">Синьхуа</a>). Новых облигаций выпустят на 39,51 трлн иен, чуть меньше обещанного потолка в 40 трлн. Налоги должны принести рекордные 99,8 трлн иен, обслуживание долга обойдётся в 34,7 трлн (<a href="https://world.storm.mg/articles/1194416" target="_blank" rel="noopener">Storm Media</a>). На оборону заложено 13,39 трлн иен. Проект ещё должен одобрить парламент.</p>
+      <div class="estimate">
+        <span class="label">Оценка · последствия</span>
+        <p>Правительство наращивает расходы, пока Банк Японии повышает ставку, то есть бюджет и монетарная политика тянут в разные стороны. Лимит на новые облигации успокаивает рынок JGB, но держится на оптимистичном прогнозе налогов. Если сборы подведут, вырастут и заимствования, и длинные доходности, в том числе за пределами Японии.</p>
+      </div>
+      <div class="src">Источник: <a href="https://www.bloomberg.com/news/articles/2026-12-25/japan-s-cabinet-approves-record-937-billion-budget-for-fy2027" target="_blank" rel="noopener">Bloomberg</a>, <a href="https://english.news.cn/20261225/9653c6a11d3645859858ad22a7d8486a/c.html" target="_blank" rel="noopener">Синьхуа</a></div>
+    </article>
+
+    <h3 class="subhead">Центробанки</h3>
+    <article class="card is-low" id="pboc-mlf">
+      <h4><a href="https://news.metal.com/newscontent/WVOAIFBHUWQIMHHSYOWQNVWC3ZDC4452OANCVUA-pboc-to-conduct-200-billion-yuan-mlf-operation-on-dec-25-2026-to-maintain-liquidity" target="_blank" rel="noopener">Народный банк Китая выдал банкам вдвое меньше годовых кредитов, чем погашается</a></h4>
+      <div class="tags">
+        <span class="tag is-low">Влияние: низкое</span>
+        <span class="tag is-mixed">Смешанно: + стабильность юаня, − китайские банки, гособлигации</span>
+        <span class="tag">Масштаб: <b>Страна</b></span>
+        <span class="tag">Сюрприз: <b>нет, объём объявлен 24.12</b></span>
+        <span class="tag is-confirmed">Подтверждено</span>
+      </div>
+      <p class="facts">(объявлено 24.12) Операция MLF на 200 млрд юаней сроком на год была назначена на 25.12. В тот же день погашались 400 млрд. Отток перекрыли обратные РЕПО, поэтому чистый приток среднесрочных денег за декабрь равен нулю (<a href="https://finance.biggo.com/news/bbef7dc9-98a8-4a43-93dd-627cc2d124c6" target="_blank" rel="noopener">BigGo Finance</a>).</p>
+      <div class="estimate">
+        <span class="label">Оценка · последствия</span>
+        <p>Это не ужесточение, а отказ от дополнительного стимула. Регулятор держит ликвидность ровной к концу года и не торопится поддерживать рынок, хотя акции дешевеют. Более активных шагов стоит ждать, только если конфликт с США ударит по экспорту.</p>
+      </div>
+      <div class="src">Источник: <a href="https://news.metal.com/newscontent/WVOAIFBHUWQIMHHSYOWQNVWC3ZDC4452OANCVUA-pboc-to-conduct-200-billion-yuan-mlf-operation-on-dec-25-2026-to-maintain-liquidity" target="_blank" rel="noopener">SMM</a>, <a href="https://finance.biggo.com/news/bbef7dc9-98a8-4a43-93dd-627cc2d124c6" target="_blank" rel="noopener">BigGo Finance</a></div>
+    </article>
+  </section>
+
+  <section id="companies">
+    <h2><span class="n">05</span>Компании по секторам</h2>
+    <h3 class="subhead">Банки</h3>
+    <article class="card is-medium" id="china-banks">
+      <h4><a href="https://www.businesstoday.com.my/2026/12/25/chinas-top-two-banks-raise-us39-billion-through-a-shares-to-strengthen-capital-and-financial-stability/" target="_blank" rel="noopener">ICBC и Agricultural Bank of China: привлечено 260 млрд юаней капитала</a></h4>
+      <div class="tags">
+        <span class="tag is-medium">Влияние: среднее</span>
+        <span class="tag is-positive">Позитив: крупнейшие госбанки Китая, заёмщики</span>
+        <span class="tag">Масштаб: <b>Сектор</b></span>
+        <span class="tag">Сюрприз: <b>нет, план известен с сентября</b></span>
+        <span class="tag is-in-trend">В русле тренда сектора</span>
+        <span class="tag is-reported">По данным СМИ</span>
+      </div>
+      <p class="facts">О завершении размещений 25.12 сообщил BusinessToday; биржевых документов найти не удалось. Сумма равна примерно 39 млрд $. По сентябрьскому плану на Agricultural Bank приходится до 160 млрд юаней, на ICBC — до 100 млрд. Минфин покупает акций на 200 млрд, China National Tobacco с дочерними компаниями — на 60 млрд (<a href="https://www.chinadailyasia.com/hk/article/639100" target="_blank" rel="noopener">China Daily</a>). Сделки входят в программу докапитализации восьми государственных финансовых компаний на 300 млрд юаней (<a href="https://www.yicaiglobal.com/news/chinese-banks-icbc-abc-move-closer-to-usd39-billion-share-sales-in-major-state-capital-injection" target="_blank" rel="noopener">Yicai</a>).</p>
+      <div class="estimate">
+        <span class="label">Оценка · сигнал для сектора</span>
+        <p>Государство заранее укрепляет банки, чтобы они могли кредитовать экономику при низкой марже и слабой недвижимости. Это снижает системный риск, но само по себе не создаёт спроса на кредиты. Доли прежних акционеров размываются.</p>
+      </div>
+      <div class="src">Источник: <a href="https://www.businesstoday.com.my/2026/12/25/chinas-top-two-banks-raise-us39-billion-through-a-shares-to-strengthen-capital-and-financial-stability/" target="_blank" rel="noopener">BusinessToday</a>, <a href="https://www.chinadailyasia.com/hk/article/639100" target="_blank" rel="noopener">China Daily</a>, <a href="https://www.yicaiglobal.com/news/chinese-banks-icbc-abc-move-closer-to-usd39-billion-share-sales-in-major-state-capital-injection" target="_blank" rel="noopener">Yicai</a></div>
+    </article>
+
+    <h3 class="subhead">Автопром</h3>
+    <article class="card is-low" id="nissan">
+      <h4><a href="https://marketspeaker.com/nissan-shares-honda-talks-toyota-hybrid-engines/" target="_blank" rel="noopener">Nissan: акции отдали 2,4% после скачка на слухах об альянсе</a></h4>
+      <div class="tags">
+        <span class="tag is-low">Влияние: низкое</span>
+        <span class="tag is-mixed">Смешанно: + Nissan, − Honda</span>
+        <span class="tag">Масштаб: <b>Сектор</b></span>
+        <span class="tag">Сюрприз: <b>нет, фиксация прибыли</b></span>
+        <span class="tag is-in-trend">В русле тренда сектора</span>
+        <span class="tag is-confirmed">Подтверждено</span>
+      </div>
+      <p class="facts">25.12 бумаги закрылись на 281,30 иены (−2,39%) после +12,75% накануне. За неделю они подорожали на 23,11%. Financial Times писала о ранних переговорах с Honda, NHK — о возможной покупке доли (по данным СМИ). Toyota предложила сотрудничество по двигателям и гибридам, но капитальный альянс сейчас не рассматривает (<a href="https://www.financialmarkets.com/article/nissan-had-its-best-day-in-two-years-on-talk-of-a-toyota-stake-toyota-says-it-is" target="_blank" rel="noopener">FinancialMarkets</a>).</p>
+      <div class="estimate">
+        <span class="label">Оценка · сигнал для сектора</span>
+        <p>Небольшой откат показывает, что инвесторы всё ещё верят в сделку, хотя ни одна сторона её не подтвердила. Прошлые переговоры Nissan и Honda сорвались в 2025 году из-за вопроса о контроле, и он никуда не делся. Для отрасли это продолжение вынужденной консолидации.</p>
+      </div>
+      <div class="src">Источник: <a href="https://marketspeaker.com/nissan-shares-honda-talks-toyota-hybrid-engines/" target="_blank" rel="noopener">MarketSpeaker</a>, <a href="https://www.financialmarkets.com/article/nissan-had-its-best-day-in-two-years-on-talk-of-a-toyota-stake-toyota-says-it-is" target="_blank" rel="noopener">FinancialMarkets</a></div>
+    </article>
+
+    <h3 class="subhead">Судостроение</h3>
+    <article class="card is-low" id="japan-lng">
+      <h4><a href="https://asia.nikkei.com/business/transportation/japan-eyes-3.7bn-in-investment-to-revive-lng-carrier-construction" target="_blank" rel="noopener">Kawasaki Heavy и другие верфи: Япония вложит 600 млрд иен в возрождение танкеров СПГ</a></h4>
+      <div class="tags">
+        <span class="tag is-low">Влияние: низкое</span>
+        <span class="tag is-mixed">Смешанно: + японские верфи, − корейские и китайские конкуренты</span>
+        <span class="tag">Масштаб: <b>Сектор</b></span>
+        <span class="tag">Сюрприз: <b>частично: план обсуждали с июня</b></span>
+        <span class="tag is-in-trend">В русле тренда сектора</span>
+        <span class="tag is-reported">По данным СМИ</span>
+      </div>
+      <p class="facts">Как пишет Nikkei Asia, 25.12 кабинет одобрил цель: 600 млрд иен (3,71 млрд $) государственных и частных вложений до 2037 финансового года. Первой площадкой может стать завод Kawasaki Heavy Industries в Сакаиде (<a href="https://www.ratednews.com/article/japan-eyes-3-7bn-in-investment-to-revive-lng-carrier-constru-6fb26d35" target="_blank" rel="noopener">RatedNews</a>). Последние японские танкеры СПГ сданы в 2019 году (<a href="https://en.sedaily.com/international/2026/06/15/japan-moves-to-revive-lng-carrier-building-to-seek-korean" target="_blank" rel="noopener">Seoul Economic Daily</a>).</p>
+      <div class="estimate">
+        <span class="label">Оценка · сигнал для сектора</span>
+        <p>Кризис в Ормузском проливе превращает собственный флот в вопрос энергетической безопасности. На заказы корейских верфей план повлияет не скоро: суда появятся лишь в следующем десятилетии. Это ещё один пример промышленной политики, где надёжность поставок важнее рентабельности.</p>
+      </div>
+      <div class="src">Источник: <a href="https://asia.nikkei.com/business/transportation/japan-eyes-3.7bn-in-investment-to-revive-lng-carrier-construction" target="_blank" rel="noopener">Nikkei Asia</a>, <a href="https://en.sedaily.com/international/2026/06/15/japan-moves-to-revive-lng-carrier-building-to-seek-korean" target="_blank" rel="noopener">Seoul Economic Daily</a></div>
+    </article>
+  </section>
+
+  <section id="regions">
+    <h2><span class="n">06</span>По регионам</h2>
+    <div class="regions">
+      <div class="region">
+        <div class="rname">Китай</div>
+        <ul>
+          <li id="cn-stocks">Акции подешевели и в пятницу: Шанхай потерял 0,73%, Шэньчжэнь — 1,6%. Инвесторов беспокоят американские ограничения на чипы, и продление торгового перемирия их не успокоило. <a href="https://mlq.ai/news/shenzhen-falls-15-and-nikkei-06-as-china-and-japan-trade-on-christmas" target="_blank" rel="noopener">↗</a></li>
+        </ul>
+      </div>
+      <div class="region">
+        <div class="rname">Япония</div>
+        <ul>
+          <li id="jp-stocks">Nikkei снизился на 0,6% вслед за американскими производителями чипов. Утром 25.12 Tokyo Electron теряла 1,8%, Advantest — 1,6%, SoftBank — 3%, хотя большинство бумаг индекса росли. <a href="https://dailytimes.com.pk/1601919/japans-nikkei-slips-as-tech-shares-track-declines-for-us-peers/" target="_blank" rel="noopener">↗</a></li>
+        </ul>
+      </div>
+      <div class="region">
+        <div class="rname">Россия</div>
+        <ul>
+          <li id="ru-stocks">Индекс Мосбиржи поднялся на 1,06%, до 2 204,91 пункта, долларовый РТС — на 1,24%, до 848,06. <a href="https://tass.com/economy/2241345" target="_blank" rel="noopener">↗</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="big-picture">
+    <h2><span class="n">07</span>Общая картина</h2>
+    <div class="bigpicture">
+      <div class="label">Интерпретация, не факты</div>
+      <p>Рождественское затишье обманчиво: торгов почти не было, а рисков прибавилось. Китай говорит о «хаосе» в поставках, танкеры горят уже у саудовского побережья, а Иран не ждёт скорых переговоров. Оба сюжета действуют одинаково: тормозят рост и подталкивают цены вверх. Такое сочетание неудобно для центробанков, потому что повышать ставки больно, а остановиться рано. Рынок пока спокоен: VIX ниже 15 говорит, что инвесторы ждут угроз, а не реальных запретов. Поэтому асимметрия к понедельнику отрицательная: хорошие новости почти учтены, плохие — нет. Япония добавляет к картине бюджетный стимул при растущей ставке, что поддерживает давление на длинные облигации.</p>
+      <div class="shifts">
+        <span class="tag shift is-down">Рост: риски вниз</span>
+        <span class="tag shift is-up">Инфляция: риски вверх</span>
+        <span class="tag shift is-flat">Ставки: выше дольше</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="outlook">
+    <h2><span class="n">08</span>Календарь</h2>
+
+    <div class="day">
+      <h3>Сегодня · Сб 26.12</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time is-session">выходные</div>
+          <div>
+            <div class="ev">US / CN · Возможная подпись Трампа и ответ Пекина</div>
+            <div class="cons">Ожидание: даты подписания нет, к вечеру 25.12 закон не был подписан <a href="https://www.axios.com/2026/12/25/china-us-chips-rare-earths" target="_blank" rel="noopener">↗</a></div>
+            <div class="why">Рынки закрыты, поэтому любая новость скажется на ценах только в понедельник. Важнее подписи, коснутся ли ответные меры редкоземельных металлов.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="day">
+      <h3>Вс 27.12</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time is-session">выходные</div>
+          <div>
+            <div class="ev">CN · Прибыль промышленных компаний, ноябрь</div>
+            <div class="cons">Ожидание: консенсус не найден; в октябре +20,1% г/г <a href="https://thebostonreport.com/2026/11/28/china-industrial-profits-october-20-percent-ai-electronics" target="_blank" rel="noopener">↗</a></div>
+            <div class="why">Рост держится на электронике и ИИ. Важно, подтянулись ли остальные отрасли.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="day">
+      <h3>Пн 28.12</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time">00:50</div>
+          <div>
+            <div class="ev">JP · Банк Японии: сводка мнений с заседания 17–18 декабря</div>
+            <div class="cons">Ожидание: двое членов совета голосовали против повышения до 1,5%; следующее заседание 21–22 января <a href="https://www.boj.or.jp/en/about/calendar/index.htm" target="_blank" rel="noopener">↗</a> <a href="https://tokyobrief.com/email/issue-2026-12-21" target="_blank" rel="noopener">↗</a></div>
+            <div class="why">Покажет, насколько совет готов повышать ставку дальше. Намёк на январь укрепил бы иену.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">00:50</div>
+          <div>
+            <div class="ev">JP · Промышленное производство, м/м, ноябрь</div>
+            <div class="cons">Консенсус: <span class="num">+1,6%</span> · пред.: <span class="num">−1,4% <a href="https://macenews.com/preview-forecasters-see-japanese-industrial-production-bouncing-back-in-november-on-resilient-exports/" target="_blank" rel="noopener">↗</a></span></div>
+            <div class="why">Проверка, вернулся ли спрос на оборудование для чипов после слабого октября.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">00:50</div>
+          <div>
+            <div class="ev">JP · Розничные продажи, г/г, ноябрь</div>
+            <div class="cons">Консенсус: <span class="num">+2,7%</span> · пред.: <span class="num">+3,7% <a href="https://longbridge.com/en/news/309676134" target="_blank" rel="noopener">↗</a></span></div>
+            <div class="why">Слабое потребление — главный довод противников нового повышения ставки.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time is-session">в течение дня</div>
+          <div>
+            <div class="ev">CN · Сессия Постоянного комитета парламента, до 31.12</div>
+            <div class="cons">Ожидание: в повестке закон об ИИ и поправки к закону о ценах <a href="https://npcobserver.com/2026/12/23/china-npc-ai-criminal-procedure-finance-pricing-teaher-highway-law/" target="_blank" rel="noopener">↗</a></div>
+            <div class="why">Проект об ИИ и поправки о ценах определят правила для технологических компаний и ценовых войн.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">14:30</div>
+          <div>
+            <div class="ev">US · Торговля товарами, предварительно, ноябрь</div>
+            <div class="cons">Ожидание: консенсус не найден; Канада отдыхает <a href="https://finwire.io/news/stock-markets-news/calendar-what-investors-need-to-know-for-the-week-ahead-51" target="_blank" rel="noopener">↗</a></div>
+            <div class="why">Войдёт в оценки ВВП за четвёртый квартал. Это и первые торги в США после угроз Пекина.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">16:30</div>
+          <div>
+            <div class="ev">US · Промышленный индекс ФРБ Далласа, декабрь</div>
+            <div class="cons">Ожидание: консенсус не найден <a href="https://www.eoption.com/weekly-event-calendar-12-27-2026-12-31-2026/" target="_blank" rel="noopener">↗</a></div>
+            <div class="why">Ранний сигнал о промышленности и ценах в нефтяном регионе.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="day">
+      <h3>Вт 29.12</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time">15:00</div>
+          <div>
+            <div class="ev">US · Индекс цен на жильё FHFA, октябрь</div>
+            <div class="cons">Ожидание: +0,1% м/м, +2,3% г/г <a href="https://finwire.io/news/stock-markets-news/calendar-what-investors-need-to-know-for-the-week-ahead-51" target="_blank" rel="noopener">↗</a></div>
+            <div class="why">Покажет, выдерживает ли жильё доходности около 5%.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="day">
+      <h3>Ср 30.12</h3>
+      <ul class="events">
+        <li class="is-normal">
+          <div class="time">09:00</div>
+          <div>
+            <div class="ev">ES · Инфляция, предварительно, г/г, декабрь</div>
+            <div class="cons">Ожидание: консенсус не найден; в ноябре 4,0% <a href="https://www.catalunyainfo.com/en/calculators/spain-inflation-cpi/" target="_blank" rel="noopener">↗</a></div>
+            <div class="why">Первая декабрьская оценка из крупной экономики еврозоны, ориентир для ожиданий по ставке ЕЦБ.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">15:45</div>
+          <div>
+            <div class="ev">US · Индекс деловой активности в Чикаго, декабрь</div>
+            <div class="cons">Ожидание: консенсус не найден <a href="https://finwire.io/news/stock-markets-news/calendar-what-investors-need-to-know-for-the-week-ahead-51" target="_blank" rel="noopener">↗</a></div>
+            <div class="why">Последний крупный опрос промышленности перед данными за декабрь.</div>
+          </div>
+        </li>
+        <li class="is-key">
+          <div class="time">20:00</div>
+          <div>
+            <div class="ev">US · Протокол заседания ФРС 8–9 декабря</div>
+            <div class="cons">Ожидание: в декабре ставку подняли до 4,00–4,25% <a href="https://economyfacts.us/releases/fomc/2026-12" target="_blank" rel="noopener">↗</a>; рынок оценивает шанс январского повышения примерно в 80% <a href="https://www.forbes.com/sites/simonmoore/2026/12/23/markets-expect-fed-to-hike-again-on-jan-28/" target="_blank" rel="noopener">↗</a></div>
+            <div class="why">Главное — насколько широка поддержка повышения в январе. На тонком рынке доходности могут двигаться резко.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="day">
+      <h3>Чт 31.12</h3>
+      <ul class="events">
+        <li class="is-key">
+          <div class="time">02:30</div>
+          <div>
+            <div class="ev">CN · Официальный PMI в промышленности, декабрь</div>
+            <div class="cons">Консенсус: <span class="num">49,3</span> · пред.: <span class="num">49,4 <a href="https://www.actionforex.com/economic-calendar/665169-summary-12-28-1-1/" target="_blank" rel="noopener">↗</a></span></div>
+            <div class="why">Третий месяц ниже 50 усилил бы ожидания стимулов. Влияет на юань, металлы и валюты сырьевых стран.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time">14:30</div>
+          <div>
+            <div class="ev">US · Первичные заявки на пособие по безработице</div>
+            <div class="cons">Консенсус: <span class="num">185 тыс.</span> · пред.: <span class="num">181 тыс. <a href="https://finwire.io/news/stock-markets-news/calendar-what-investors-need-to-know-for-the-week-ahead-51" target="_blank" rel="noopener">↗</a></span></div>
+            <div class="why">Низкие заявки поддерживают доводы за новое повышение ставки ФРС.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="day">
+      <h3>Пт 01.01</h3>
+      <ul class="events">
+        <li class="is-key">
+          <div class="time is-session">в течение дня</div>
+          <div>
+            <div class="ev">US · Крайний срок для решения Трампа по закону об ИИ-чипах</div>
+            <div class="cons">Ожидание: без подписи и вето закон вступит в силу сам <a href="https://regulatingai.org/the-clock-the-truce-and-the-rare-earths-s-6088-now-becomes-law-by-default-on-january-1-unless-the-president-vetoes-it/" target="_blank" rel="noopener">↗</a>; о сроке паузы: <a href="https://www.canadianminingreport.com/blog/house-passes-chip-export-controls-331-0-what-china-s-commerce-ministry-said-on-countermeasures-and-which-critical-mineral-controls-are-paused-until-january-2027" target="_blank" rel="noopener">↗</a></div>
+            <div class="why">Закон почти наверняка вступит в силу, вопрос в мягкости правил и ответе Китая. 10 января истекает и пауза в китайском контроле за редкоземельными металлами, если её не продлят.</div>
+          </div>
+        </li>
+        <li class="is-normal">
+          <div class="time is-session">в течение дня</div>
+          <div>
+            <div class="ev">Новый год: биржи США закрыты</div>
+            <div class="cons">Ожидание: торгов в Северной Америке не будет <a href="https://finwire.io/news/stock-markets-news/calendar-what-investors-need-to-know-for-the-week-ahead-51" target="_blank" rel="noopener">↗</a></div>
+            <div class="why">Из-за праздника реакция на новости 31.12 и 1.01 сдвинется на следующую неделю.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <p>Метки «Оценка» и «Интерпретация» — аналитическое мнение, отделённое от фактов. «По данным СМИ» и «Слухи» — не подтверждено первоисточником.</p>
+  <p>Время везде берлинское.</p>
+</footer>
+
+</body>
+</html>
